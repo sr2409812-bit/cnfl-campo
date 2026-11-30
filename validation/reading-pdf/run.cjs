@@ -87,6 +87,32 @@ async function verifyUpload(entry) {
   try {
     const files=entry.blocked?[`${entry.kind}-valido-con-total.pdf`,entry.file]:[entry.file];
     await a.upload(files);
+    if(entry.blocked && entry.kind!=='demanda') {
+      // Residencial con varios PDFs (2026-11-30): cada archivo sigue siendo todo
+      // o nada, pero el inseguro ya no frena al válido. No aporta ningún medidor,
+      // se lista en la revisión y nada se guarda hasta confirmar.
+      const valid=manifest.find(e=>e.file===`${entry.kind}-valido-con-total.pdf`);
+      assert.equal(a.snapshot(),before,'Partial batch changed the existing jornada before confirmation');
+      assert.equal(a.alerts.length,0,a.alerts.join('\n'));
+      assert.equal(a.elements.readingPdfReview.hidden,false);
+      assert.ok(a.elements.readingPdfReview.innerHTML.includes(entry.file),'Rejected PDF is not named in the review');
+      a.c.confirmResidentialPdfImport();
+      assert.deepEqual(plain(a.c.readingOrders[0]),a.prior);
+      assert.deepEqual(plain(a.c.readingOrders.slice(1).map(({localizacion,medidor})=>({localizacion,medidor}))),valid.expectedRows,'Rejected PDF contributed rows');
+      // Solo, el PDF inseguro sigue bloqueado por completo.
+      const b=app('residencial');
+      try {
+        const alone=b.snapshot();
+        await b.upload([entry.file]);
+        assert.equal(b.snapshot(),alone,'Rejected PDF changed the existing jornada/storage');
+        assert.equal(b.elements.readingPdfStatus.className,'pdf-status error');
+        assert.equal(b.elements.readingPdfReview.hidden,true);
+        assert.equal(b.alerts.length,1);
+        b.c.confirmResidentialPdfImport();
+        assert.equal(b.snapshot(),alone,'Rejected import left confirmable staged records');
+        return {blocked:true,partialBatch:true,validRowsKept:valid.expectedRows.length,filesRead:files,message:b.alerts[0]};
+      } finally { await b.destroy(); }
+    }
     if(entry.blocked) {
       assert.equal(a.snapshot(),before,'Rejected PDF changed the existing jornada/storage');
       assert.equal(a.elements.readingPdfStatus.className,'pdf-status error');

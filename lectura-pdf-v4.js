@@ -264,6 +264,40 @@ function parseLMR0050RouteListPdf(layoutPages, fullText='') {
   };
 }
 
+// LMR0475: hoja de lectura de un medidor de generación distribuida. Una ficha por
+// página con DOS medidores: 4Q (energía depositada/inyectada, cód. 3 o 20) y
+// Generación (energía generada). Estricto: cada página con ficha debe traer
+// exactamente una Localización, un Medidor 4Q y un Medidor Generación legibles.
+function parseLMR0475GenerationPdf(layoutPages,fullText='') {
+  const textNorm=normalizeReadingPdfText(fullText);
+  if(!textNorm.includes('medidor de generacion distribuida')&&!/\blmr0475\b/.test(textNorm)) return null;
+  const rows=[],seen=new Set();
+  let sheets=0;
+  const pages=(layoutPages||[]).map(raw=>groupReadingPdfRows((raw||[]).map(readingPdfItemXY),6)
+    .map(row=>normalizeReadingPdfText(row.items.map(i=>i.text).join(' '))));
+  const fail=detail=>{throw new Error('Reconocí la hoja de generación distribuida (LMR0475), pero '+detail+' No cargué datos.');};
+  for(const lines of pages){
+    const found={loc:[],q4:[],gen:[]},labels={loc:0,q4:0,gen:0};
+    for(const line of lines){
+      if(/\blocalizacion\b/.test(line)){labels.loc++;const m=line.match(/\blocalizacion\s*:?\s*(\d{9,10})(?=\s|$)/);if(m)found.loc.push(m[1]);}
+      if(/\bmedidor 4q\b/.test(line)){labels.q4++;const m=line.match(/\bmedidor 4q\s*:?\s*(\d+)(?=\s|$)(?!\s+\d)/);if(m)found.q4.push(m[1]);}
+      if(/\bmedidor generacion\b/.test(line)){labels.gen++;const m=line.match(/\bmedidor generacion\s*:?\s*(\d+)(?=\s|$)(?!\s+\d)/);if(m)found.gen.push(m[1]);}
+    }
+    if(!labels.loc&&!labels.q4&&!labels.gen) continue;
+    sheets++;
+    if(labels.loc!==1||labels.q4!==1||labels.gen!==1||found.loc.length!==1||found.q4.length!==1||found.gen.length!==1)
+      fail('una página no trae exactamente una Localización, un Medidor 4Q y un Medidor Generación legibles.');
+    let loc=found.loc[0];
+    if(loc.length===9) loc='0'+loc;
+    if(seen.has(loc)) fail('repite la Localización '+loc+'.');
+    if(found.q4[0]===found.gen[0]) fail('trae el mismo número para el Medidor 4Q y el de Generación.');
+    seen.add(loc);
+    rows.push({localizacion:loc,medidor:found.q4[0],medidorGeneracion:found.gen[0]});
+  }
+  if(!sheets) fail('no encontré ninguna ficha.');
+  return {rows,expectedCount:sheets,parser:'lmr0475-gd-strict'};
+}
+
 function parseDemandReadingPdf(layoutPages,fullText='') {
   return parseReadingPdfColumns(layoutPages,fullText,['secuencia','visita'],'demand-column-strict');
 }
@@ -278,7 +312,8 @@ function parseReadingPdfLayout(layoutPages,fullText='') {
     throw new Error('Este PDF es de desconexiones. Abrilo en Cortes; aquí se cargan lecturas. No se modificó la jornada.');
   }
   // Los formatos con columnas conocidas tienen prioridad sobre el respaldo.
-  const result=parseLMR0050RouteListPdf(layoutPages,fullText)
+  const result=parseLMR0475GenerationPdf(layoutPages,fullText)
+    || parseLMR0050RouteListPdf(layoutPages,fullText)
     || parseInspectionReadingPdf(layoutPages,fullText)
     || parseMissingReadingTablePdf(layoutPages,fullText)
     || parseDemandReadingPdf(layoutPages,fullText)
@@ -402,8 +437,14 @@ async function handleReadingPdfUpload(event) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     const batches = [];
+    // Residencial con varios PDFs: cada archivo se valida entero (todo o nada),
+    // pero uno que no se puede comprobar ya no frena a los demás. Se lista en
+    // la revisión y no aporta ningún medidor.
+    const failed = [];
+    const partialAllowed = READING_MODE === 'residencial' && files.length > 1;
 
     for (const file of files) {
+     try {
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({
         data: buffer,
@@ -425,6 +466,9 @@ async function handleReadingPdfUpload(event) {
       }
 
       const parsed = parseReadingPdfLayout(layoutPages, fullText);
+      if (READING_MODE !== 'residencial' && parsed.parser === 'lmr0475-gd-strict') {
+        throw new Error('La hoja de generación distribuida (LMR0475) se carga en Lectura residencial. No se modificó la jornada.');
+      }
       const routeLabel = readingPdfRouteCode(file.name, fullText);
       const routeName = readingPdfSuggestedName(file.name, fullText);
 
@@ -440,6 +484,14 @@ async function handleReadingPdfUpload(event) {
           routeSequence:index + 1
         }))
       });
+     } catch (fileErr) {
+      const message = (fileErr && fileErr.message) || 'No pude leer el PDF.';
+      if (!partialAllowed) throw files.length > 1 ? new Error(file.name + ': ' + message) : fileErr;
+      failed.push({fileName:file.name, message});
+     }
+    }
+    if (!batches.length && failed.length) {
+      throw new Error('No cargué ningún PDF. ' + failed.map(f => f.fileName + ': ' + f.message).join(' · '));
     }
 
     batches.sort((a,b)=>compareReadingRouteLabels(a.routeLabel,b.routeLabel));
@@ -484,6 +536,8 @@ async function handleReadingPdfUpload(event) {
 
             // Corrige automáticamente una carga anterior equivocada (por ejemplo, Contrato tomado como Medidor).
             old.medidor = row.medidor;
+            if (row.medidorGeneracion) old.medidorGeneracion = row.medidorGeneracion;
+            else delete old.medidorGeneracion;
             old.sourceRoute = row.sourceRoute;
             old.sourceRouteName = row.sourceRouteName;
             old.sourceFile = row.sourceFile;
@@ -510,6 +564,7 @@ async function handleReadingPdfUpload(event) {
           sequence:0,
           originalSequence:0
         };
+        if (row.medidorGeneracion) item.medidorGeneracion = row.medidorGeneracion;
         stagedOrders.push(item);
         byLoc.set(item.localizacion,item);
         added++;
@@ -550,7 +605,8 @@ async function handleReadingPdfUpload(event) {
        nextInfo.date = nextInfo.date || localDateKey();
        nextInfo.sourceRoutes = routes;
 
-       const summary = nextOrders.length + ' medidores · ' + routes.length + ' rutas · ' + added + ' nuevos · ' + repeated + ' repetidos · ' + corrected + ' corregidos';
+       const summary = nextOrders.length + ' medidores · ' + routes.length + ' rutas · ' + added + ' nuevos · ' + repeated + ' repetidos · ' + corrected + ' corregidos' +
+         (failed.length ? ' · ' + failed.length + (failed.length === 1 ? ' PDF sin cargar' : ' PDFs sin cargar') : '');
        pendingResidentialImport = {orders:nextOrders, info:nextInfo, summary, previousState:localStorage.getItem(READING_KEY)};
        const review = document.getElementById('readingPdfReview');
        if (review) {
@@ -558,6 +614,9 @@ async function handleReadingPdfUpload(event) {
          review.innerHTML = '<h3>Revisá antes de guardar</h3><p>' + escapeHtml(summary) + '</p>' +
            '<ul>' + batches.map(b => '<li>' + escapeHtml(b.fileName) + ' · ' + b.rows.length + ' medidores</li>').join('') + '</ul>' +
            (corrected ? '<p class="review-warning">' + corrected + ' medidor(es) existente(s) cambiarán de número. Revisá los PDFs.</p>' : '') +
+           (failed.length ? '<div class="review-warning review-failed"><strong>No cargué ' + (failed.length === 1 ? 'este PDF' : 'estos PDFs') + ':</strong><ul>' +
+             failed.map(f => '<li>' + escapeHtml(f.fileName) + ' — ' + escapeHtml(f.message) + '</li>').join('') +
+             '</ul>Sus medidores no se agregan. Los demás sí, si tocás AGREGAR A JORNADA.</div>' : '') +
            '<div class="review-actions"><button class="btn-primary" type="button" onclick="confirmResidentialPdfImport()">AGREGAR A JORNADA</button>' +
            '<button class="btn-secondary" type="button" onclick="cancelResidentialPdfImport()">CANCELAR</button></div>';
          review.scrollIntoView({behavior:'smooth',block:'start'});
@@ -565,7 +624,9 @@ async function handleReadingPdfUpload(event) {
 
       if (statusEl) {
         statusEl.className = 'pdf-status ok';
-         statusEl.textContent = 'PDFs leídos. Revisá el resumen y tocá AGREGAR A JORNADA para guardar.';
+         statusEl.textContent = failed.length
+           ? 'PDFs leídos con avisos: ' + (failed.length === 1 ? '1 no se cargó' : failed.length + ' no se cargaron') + '. Revisá el resumen y tocá AGREGAR A JORNADA para guardar los demás.'
+           : 'PDFs leídos. Revisá el resumen y tocá AGREGAR A JORNADA para guardar.';
       }
       return;
     }
