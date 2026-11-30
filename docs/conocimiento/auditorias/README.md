@@ -6,4 +6,4 @@ Cada informe separa: hecho verificado, inferencia, propuesta y decisiones que ne
 
 | Semana | Estado | Informe |
 |---|---|---|
-| — | Primera auditoría semanal: domingo 2026-11-29 | — |
+| 2026-W48 | 🔴 Notificaciones (#65) · 🟡 base, datos, M10, mapa, flujos · 🟢 cortes, lecturas | [2026-W48.md](2026-W48.md) · issue #68 |
