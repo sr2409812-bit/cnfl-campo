@@ -75,3 +75,90 @@ test('Residencial: un PDF que no se reconoce no frena a los demás y se nombra e
   assert.ok(src.includes('failed.push({fileName:file.name, message});'));
   assert.ok(src.includes("throw new Error('No cargué ningún PDF. '"));
 });
+
+// ── Revisión de Codex (PR #70) ──────────────────────────────────────────────
+test('LMR0475 · Codex: una página sin ficha legible (escaneada) bloquea el archivo',()=>{
+  const d=doc([sheet(),[]]);
+  assert.throws(()=>ctx().parseReadingPdfLayout(d.pages,d.text),/página 2 no trae una ficha legible[\s\S]*No cargué datos/);
+});
+
+// Carga real de Residencial con PDF.js simulado (solo la extracción de texto).
+function inspection(loc,med){
+  // La ruta 1111-1 ordena la inspección antes que la hoja 9999-1: así la hoja de
+  // generación llega a una parada creada en el mismo lote.
+  const page=[item('HOJA DE INSPECCIONES A LECTURAS',150,780),item('RUTA 1111-1 RUTA FICTICIA',150,760),item('Localización:',20,600),item(loc,90,600),
+    item('Medidor:',200,600),item(med,260,600),item('Total Inspecciones: 1',20,100)];
+  return {pages:[page],text:page.map(i=>i.str).join('\n')};
+}
+function residential(prior=[]){
+  const c=ctx(),alerts=[];
+  const elements=Object.fromEntries(['readingPdfStatus','newRouteData','newRouteName','readingPdfReview','tabRoute'].map(id=>[id,{hidden:true,style:{},value:'',innerHTML:'',textContent:'',scrollIntoView(){}}]));
+  const info={routeId:'residential-sintetico',name:'Jornada ficticia',date:'2026-01-15',sourceRoutes:[]};
+  const memory=new Map([['reading',JSON.stringify({orders:prior,info})]]);
+  let docs=[];
+  Object.assign(c,{
+    document:{getElementById:id=>elements[id]},
+    localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},
+    readingOrders:JSON.parse(JSON.stringify(prior)),readingRouteInfo:info,readingRouteMeta:null,
+    READING_MODE:'residencial',READING_KEY:'reading',READING_ROUTE_HISTORY_KEY:'history',localDateKey:()=>'2026-01-15',
+    alert:m=>alerts.push(m),renderAll(){},hydrateReadingGps(){},switchReadingTab(){},showReadingToast(){},escapeHtml:String,
+    saveReadingState:()=>memory.set('reading',JSON.stringify({orders:c.readingOrders,info:c.readingRouteInfo})),
+    pdfjsLib:{GlobalWorkerOptions:{},getDocument:({data})=>{const d=docs[data];return {promise:Promise.resolve({numPages:d.pages.length,getPage:async n=>({getTextContent:async()=>({items:d.pages[n-1]})})})};}}
+  });
+  return {c,alerts,elements,memory,
+    upload:async list=>{docs=list;await c.handleReadingPdfUpload({target:{value:'x',files:list.map((_,i)=>({name:'ficticio-'+i+'.pdf',arrayBuffer:async()=>i}))}});},
+    orders:()=>JSON.parse(memory.get('reading')).orders};
+}
+const pending=(loc,med,extra={})=>({id:'read-'+loc,localizacion:loc,medidor:med,status:'pending',lectura:'',sourceRoute:'9999-1',sequence:1,originalSequence:1,...extra});
+
+test('LMR0475 · Codex: dos hojas con distinto medidor de generación para la misma parada se rechazan',async()=>{
+  const app=residential(),before=app.memory.get('reading');
+  await app.upload([doc([sheet({gen:'7000002'})]),doc([sheet({gen:'7000009'})])]);
+  assert.equal(app.alerts.length,1);
+  assert.match(app.alerts[0],/medidores de generación distintos/);
+  assert.equal(app.elements.readingPdfReview.hidden,true);
+  app.c.confirmResidentialPdfImport();
+  assert.equal(app.memory.get('reading'),before);
+});
+
+test('LMR0475 · Codex: completa el medidor de generación de una parada pendiente con el mismo 4Q',async()=>{
+  const app=residential([pending('0900000475','7000001')]);
+  await app.upload([doc([sheet()])]);
+  assert.equal(app.alerts.length,0);
+  assert.match(app.elements.readingPdfReview.innerHTML,/1 con medidor de generación agregado/);
+  app.c.confirmResidentialPdfImport();
+  const o=app.orders();
+  assert.equal(o.length,1);
+  assert.equal(o[0].medidorGeneracion,'7000002');
+});
+
+test('LMR0475 · Codex: corrige un medidor de generación pendiente y descarta su borrador de lectura',async()=>{
+  const app=residential([pending('0900000475','7000001',{medidorGeneracion:'7000008',lecturaGeneracion:'55'})]);
+  await app.upload([doc([sheet()])]);
+  app.c.confirmResidentialPdfImport();
+  const o=app.orders()[0];
+  assert.equal(o.medidorGeneracion,'7000002');
+  assert.equal(o.lecturaGeneracion,undefined);
+});
+
+test('LMR0475 · Codex: nunca cambia el medidor de generación de una parada con lectura guardada',async()=>{
+  const app=residential([pending('0900000475','7000001',{status:'read',lectura:'123'})]),before=app.memory.get('reading');
+  await app.upload([doc([sheet()])]);
+  assert.equal(app.alerts.length,1);
+  assert.match(app.alerts[0],/ya tiene una lectura guardada sin medidor de generación/);
+  app.c.confirmResidentialPdfImport();
+  assert.equal(app.memory.get('reading'),before);
+});
+
+test('LMR0475 · Codex: en un mismo lote, la inspección y la hoja de generación forman una sola parada nueva',async()=>{
+  const app=residential();
+  await app.upload([inspection('0900000475','7000001'),doc([sheet()])]);
+  assert.equal(app.alerts.length,0,app.alerts.join('\n'));
+  assert.match(app.elements.readingPdfReview.innerHTML,/1 medidores · 1 rutas · 1 nuevos · 0 repetidos · 0 corregidos/);
+  assert.doesNotMatch(app.elements.readingPdfReview.innerHTML,/con medidor de generación agregado/);
+  app.c.confirmResidentialPdfImport();
+  const o=app.orders();
+  assert.equal(o.length,1);
+  assert.equal(o[0].medidorGeneracion,'7000002');
+  assert.equal(o[0].sourceRoute,'1111-1','la inspección creó la parada y la hoja la completó');
+});

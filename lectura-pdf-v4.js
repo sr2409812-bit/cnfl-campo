@@ -276,14 +276,16 @@ function parseLMR0475GenerationPdf(layoutPages,fullText='') {
   const pages=(layoutPages||[]).map(raw=>groupReadingPdfRows((raw||[]).map(readingPdfItemXY),6)
     .map(row=>normalizeReadingPdfText(row.items.map(i=>i.text).join(' '))));
   const fail=detail=>{throw new Error('Reconocí la hoja de generación distribuida (LMR0475), pero '+detail+' No cargué datos.');};
-  for(const lines of pages){
+  for(const [index,lines] of pages.entries()){
     const found={loc:[],q4:[],gen:[]},labels={loc:0,q4:0,gen:0};
     for(const line of lines){
       if(/\blocalizacion\b/.test(line)){labels.loc++;const m=line.match(/\blocalizacion\s*:?\s*(\d{9,10})(?=\s|$)/);if(m)found.loc.push(m[1]);}
       if(/\bmedidor 4q\b/.test(line)){labels.q4++;const m=line.match(/\bmedidor 4q\s*:?\s*(\d+)(?=\s|$)(?!\s+\d)/);if(m)found.q4.push(m[1]);}
       if(/\bmedidor generacion\b/.test(line)){labels.gen++;const m=line.match(/\bmedidor generacion\s*:?\s*(\d+)(?=\s|$)(?!\s+\d)/);if(m)found.gen.push(m[1]);}
     }
-    if(!labels.loc&&!labels.q4&&!labels.gen) continue;
+    // Cada página debe ser una ficha comprobable: una página sin texto legible
+    // (por ejemplo, escaneada) haría pasar un archivo incompleto como completo.
+    if(!labels.loc&&!labels.q4&&!labels.gen) fail('la página '+(index+1)+' no trae una ficha legible (puede ser una imagen escaneada).');
     sheets++;
     if(labels.loc!==1||labels.q4!==1||labels.gen!==1||found.loc.length!==1||found.q4.length!==1||found.gen.length!==1)
       fail('una página no trae exactamente una Localización, un Medidor 4Q y un Medidor Generación legibles.');
@@ -511,7 +513,11 @@ async function handleReadingPdfUpload(event) {
         if (previous && String(previous.medidor) !== String(row.medidor)) {
           throw new Error('Los PDFs traen medidores distintos para la Localización ' + row.localizacion + '. Revisá los archivos antes de guardar.');
         }
-        incoming.set(row.localizacion, row);
+        if (previous && previous.medidorGeneracion && row.medidorGeneracion &&
+            String(previous.medidorGeneracion) !== String(row.medidorGeneracion)) {
+          throw new Error('Los PDFs traen medidores de generación distintos para la Localización ' + row.localizacion + '. Revisá los archivos antes de guardar.');
+        }
+        incoming.set(row.localizacion, previous && previous.medidorGeneracion && !row.medidorGeneracion ? previous : row);
       }
       const stagedOrders = readingOrders.map(o => ({...o}));
       const byLoc = new Map();
@@ -520,6 +526,8 @@ async function handleReadingPdfUpload(event) {
       let added = 0;
       let repeated = 0;
       let corrected = 0;
+      let enriched = 0;
+      const createdNow = new Set();
 
       for (const row of batchRows) {
         const old = byLoc.get(row.localizacion);
@@ -536,6 +544,7 @@ async function handleReadingPdfUpload(event) {
 
             // Corrige automáticamente una carga anterior equivocada (por ejemplo, Contrato tomado como Medidor).
             old.medidor = row.medidor;
+            if (String(old.medidorGeneracion || '') !== String(row.medidorGeneracion || '')) delete old.lecturaGeneracion;
             if (row.medidorGeneracion) old.medidorGeneracion = row.medidorGeneracion;
             else delete old.medidorGeneracion;
             old.sourceRoute = row.sourceRoute;
@@ -543,6 +552,22 @@ async function handleReadingPdfUpload(event) {
             old.sourceFile = row.sourceFile;
             old.routeSequence = row.routeSequence;
             corrected++;
+            continue;
+          }
+          // Mismo medidor principal: la hoja LMR0475 completa o corrige el medidor de
+          // generación. Nunca sobre una orden con lectura guardada.
+          if (row.medidorGeneracion && String(old.medidorGeneracion || '') !== String(row.medidorGeneracion)) {
+            if (old.status === 'read') {
+              throw new Error(
+                'La Localización ' + row.localizacion + ' ya tiene una lectura guardada' +
+                (old.medidorGeneracion ? ' con Medidor de generación ' + old.medidorGeneracion : ' sin medidor de generación') +
+                '. Borrá esa ruta antes de cargar la hoja de generación distribuida con el Medidor ' + row.medidorGeneracion + '.'
+              );
+            }
+            const hadGeneration = !!old.medidorGeneracion;
+            delete old.lecturaGeneracion;
+            old.medidorGeneracion = row.medidorGeneracion;
+            if (!createdNow.has(old)) { if (hadGeneration) corrected++; else enriched++; }
             continue;
           }
           repeated++;
@@ -565,6 +590,7 @@ async function handleReadingPdfUpload(event) {
           originalSequence:0
         };
         if (row.medidorGeneracion) item.medidorGeneracion = row.medidorGeneracion;
+        createdNow.add(item);
         stagedOrders.push(item);
         byLoc.set(item.localizacion,item);
         added++;
@@ -606,6 +632,7 @@ async function handleReadingPdfUpload(event) {
        nextInfo.sourceRoutes = routes;
 
        const summary = nextOrders.length + ' medidores · ' + routes.length + ' rutas · ' + added + ' nuevos · ' + repeated + ' repetidos · ' + corrected + ' corregidos' +
+         (enriched ? ' · ' + enriched + ' con medidor de generación agregado' : '') +
          (failed.length ? ' · ' + failed.length + (failed.length === 1 ? ' PDF sin cargar' : ' PDFs sin cargar') : '');
        pendingResidentialImport = {orders:nextOrders, info:nextInfo, summary, previousState:localStorage.getItem(READING_KEY)};
        const review = document.getElementById('readingPdfReview');
