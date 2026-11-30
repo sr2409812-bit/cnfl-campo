@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado verificado en `main` @ `4dcdaae` (2026-11-23).
+Estado verificado en `main` @ `4dcdaae` (2026-11-23); revisado por la auditoría 2026-W48 en `729a129` (2026-11-29).
 
 ## Principio
 Aplicación web estática, multipágina, instalable (PWA), sin framework ni paso de build. Todo se procesa y guarda en el teléfono; no hay backend propio.
@@ -32,18 +32,19 @@ Fuente: etiquetas `<script src>` de cada HTML.
 
 ## Almacenamiento en el teléfono
 - **IndexedDB** `cnfl_campo_db`, versión 1 (`data-store.js:2-3`), stores `kv` y `records`.
-- **localStorage**, prefijo `cnfl_`. Claves principales: `cnfl_work_orders`, `cnfl_geocache`, `cnfl_manual_route_v1`, `cnfl_route_review_v1`, `cnfl_last_route_meta`, `cnfl_route_config`, `cnfl_pdf_batch_stale`, `cnfl_order_history_v1`, `cnfl_notificaciones_20261019_v2`, `cnfl_last_module`, `cnfl_journeys_v1` (`journey.js:3`). Medición (M10, solo con el interruptor encendido): `cnfl_operation_capture_v1`, `cnfl_operation_events_v1`, `cnfl_operation_timer_v1`.
+- **localStorage**, prefijo `cnfl_`. Claves principales: `cnfl_work_orders`, `cnfl_geocache`, `cnfl_manual_route_v1`, `cnfl_route_review_v1`, `cnfl_last_route_meta`, `cnfl_route_config`, `cnfl_pdf_batch_stale`, `cnfl_order_history_v1`, `cnfl_notificaciones_20261019_v2`, `cnfl_last_module`, `cnfl_journeys_v1` (`journey.js:3`). Lecturas: `cnfl_reading_orders_v2`, `cnfl_residential_reading_v1` y sus rutas e historiales. Notificaciones lee también la clave anterior `cnfl_notificaciones_20261019_v3` (`notificaciones.html:80`, `mapa-data.js:36`). Medición (M10, solo con el interruptor encendido): `cnfl_operation_capture_v1`, `cnfl_operation_events_v1`, `cnfl_operation_timer_v1`.
 - El "día operativo" corta a las 06:00 hora de Costa Rica (`journey.js:5-9`).
 - Cambiar nombres de claves, stores o la versión de la base requiere autorización expresa.
 
 ## Service worker
 - `sw.js`, `CACHE_NAME` = `cnfl-campo-v76` desde la etapa 2a del rediseño (v75 en la etapa 1, v74 en la capa 4, v73 en la capa 2, v72 en el PR #56).
 - `CORE_ASSETS`: lista de precarga.
-- Busca en caché con `ignoreSearch:true` (`sw.js:97`, `sw.js:104`): el `?v=` de las páginas **no** fuerza una descarga nueva; hay que subir `CACHE_NAME`.
+- Con señal, primero la red: `fetch(..., {cache:'no-store'})` (`sw.js:120`) y guarda la respuesta en la caché. Sin señal responde desde la caché con `ignoreSearch:true` (`sw.js:102`, `sw.js:109`, `sw.js:148`), es decir, **sin mirar el `?v=`**.
+- Por eso hay que subir `CACHE_NAME`: al instalarse, vuelve a precargar **todos** los `CORE_ASSETS` y borra la caché vieja (`sw.js:86`). Si no se sube, sin señal se pueden mezclar archivos nuevos (los que se visitaron con señal) con archivos viejos (los que no). Corregido en la auditoría 2026-W48: antes decía que el `?v=` no forzaba una descarga nueva.
 - Precarga archivos que ninguna página usa (ver `pendientes.md`).
 
 ## Pruebas
-- `node --test`: `tests/*.test.cjs`, sin dependencias npm. 160/160 en `4dcdaae`.
+- `node --test`: `tests/*.test.cjs`, sin dependencias npm. 160/160 en `4dcdaae`; 266/266 en `729a129` (auditoría 2026-W48).
 - `validation/reading-pdf/`: 51 PDFs sintéticos con pdf.js 3.11.174 real (ver su `README.md`).
 - CI: `.github/workflows/verify.yml` (Node 22) en cada PR y push a `main`.
 - Revisión automática de Codex al marcar un PR como listo.

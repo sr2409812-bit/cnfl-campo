@@ -1,12 +1,12 @@
 # Áreas de la app
 
-Una ficha por área: qué hace, archivos, datos, pruebas, reglas y pendientes. Estado verificado en `main` @ `4dcdaae`.
+Una ficha por área: qué hace, archivos, datos, pruebas, reglas y pendientes. Estado verificado en `main` @ `4dcdaae`; revisado en `729a129` (auditoría 2026-W48).
 
 | Área | Ficha | Estado |
 |---|---|---|
 | Cortes y reconexiones | [cortes-y-reconexiones.md](cortes-y-reconexiones.md) | Estable |
 | Lecturas | [lecturas.md](lecturas.md) | En trabajo |
-| Notificaciones | [notificaciones.md](notificaciones.md) | Estable, sin pruebas propias |
+| Notificaciones | [notificaciones.md](notificaciones.md) | Atención (#65), sin pruebas propias |
 | Mapa y rutas | [mapa-y-rutas.md](mapa-y-rutas.md) | En trabajo |
 | Datos y respaldo | [datos-y-respaldo.md](datos-y-respaldo.md) | Atención |
 | Base de la app | [base-de-la-app.md](base-de-la-app.md) | En trabajo |

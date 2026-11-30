@@ -18,3 +18,5 @@ Formato: fecha · tipo · aprendizaje · fuente. Tipos: patrón, preferencia, co
 - 2026-11-23 · lección · Ante un bloqueo del lector en jornada, la salida es el ingreso manual `Localización Medidor`. · `lectura.html`
 - 2026-11-23 · lección · Codex revisa cada PR automáticamente al marcarlo listo. · PR #56
 - 2026-11-23 · lección · El repo es público: el conocimiento operativo sensible no se versiona aquí. · decisión 0006
+- 2026-11-29 · corrección · El service worker pide primero la red cuando hay señal (`sw.js:120`) y solo ignora el `?v=` sin señal. La regla de subir `CACHE_NAME` se mantiene: así se vuelve a precargar todo y se evita mezclar versiones sin señal. · auditoría 2026-W48
+- 2026-11-29 · lección · La guardia de datos reales solo revisa `docs/conocimiento/`. El código y las pruebas también pueden traer datos con forma real. · issue #65
