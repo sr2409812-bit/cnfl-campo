@@ -60,3 +60,6 @@ El entorno DOM y `localStorage` son simulados y están aislados; **PDF.js y el a
 Para Residencial/Inspecciones también se comprueban revisión, cancelación y confirmación, preservando la visita previa. Para Demanda se comprueban los valores exactos entregados al cargador existente y su única invocación; no se afirma haber probado su persistencia en un navegador.
 
 Esta validación no es una prueba de producción, ni una certificación de todos los diseños posibles de PDF, ni OCR. La comprobación sin total depende de la estructura textual extraída. No se incorporó soporte LMR0475, no se modificó el PR #33, y no se fusionó ni desplegó el PR #36. La validación binaria se ejecuta con el comando independiente anterior; no añade dependencias a la aplicación ni cambia el workflow de CI existente.
+
+## Cambio de 2026-11-30: carga parcial en Residencial
+En Residencial, con varios PDF elegidos juntos, uno inseguro ya no bloquea el lote. Sigue sin aportar ningún medidor (cada PDF se valida todo o nada), se nombra en la revisión y nada se guarda hasta confirmar. Elegido solo, sigue bloqueado por completo. `run.cjs` verifica las dos cosas para los casos bloqueados de Residencial e Inspecciones. Demanda no cambia. Resultado: **51/51**.

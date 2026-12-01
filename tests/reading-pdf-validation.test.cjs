@@ -192,13 +192,35 @@ function uploadApp(mode='residencial') {
 }
 
 for(const mode of ['residencial','demanda']) {
-  test(mode+': un rechazo del parser real conserva toda la jornada y el almacenamiento', async () => {
+  test(mode+': un rechazo del parser real nunca aporta medidores ni toca la jornada antes de confirmar', async () => {
     for(const bad of [
       table({order:['Localización','Contrato','Medidor'],records:[{loc:location(2)}]}),
       table({records:[{loc:location(2),med:meters[2]},{loc:location(3)}]}),
       table({total:0}),
       labeled({records:[{loc:location(2),med:meters[2]},{loc:location(2),med:meters[3]}]})
     ]) {
+      if(mode==='residencial'){
+        // 2026-11-30: en Residencial el PDF inseguro ya no frena al válido.
+        // No aporta ningún medidor, se nombra en la revisión y nada se guarda hasta confirmar.
+        const mixed=uploadApp(mode),beforeMixed=mixed.snapshot();
+        await mixed.upload([table({records:[{loc:location(4),med:meters[4]}]}),bad]);
+        assert.equal(mixed.snapshot(),beforeMixed);
+        assert.equal(mixed.elements.readingPdfReview.hidden,false);
+        assert.ok(mixed.elements.readingPdfReview.innerHTML.includes('ruta-sintetica-1.pdf'));
+        assert.equal(mixed.alerts.length,0);
+        mixed.context.confirmResidentialPdfImport();
+        assert.equal(JSON.stringify(mixed.context.readingOrders.slice(1).map(o=>o.localizacion)),JSON.stringify([location(4)]));
+        // Solo, el PDF inseguro sigue bloqueado por completo.
+        const app=uploadApp(mode),before=app.snapshot();
+        await app.upload([bad]);
+        assert.equal(app.snapshot(),before);
+        assert.equal(app.elements.readingPdfReview.hidden,true);
+        assert.equal(app.elements.readingPdfStatus.className,'pdf-status error');
+        assert.equal(app.alerts.length,1);
+        app.context.confirmResidentialPdfImport();
+        assert.equal(app.snapshot(),before);
+        continue;
+      }
       const app=uploadApp(mode),before=app.snapshot();
       // El segundo archivo falla después de analizar uno válido.
       await app.upload([table({records:[{loc:location(4),med:meters[4]}]}),bad]);

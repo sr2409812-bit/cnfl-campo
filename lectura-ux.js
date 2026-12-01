@@ -76,24 +76,35 @@
         <div class="reading-main">
           <div class="reading-ident">
             <div>
-              <span>MEDIDOR</span>
+              <span>${current.medidorGeneracion ? 'MEDIDOR 4Q' : 'MEDIDOR'}</span>
               <strong>${escapeHtml(current.medidor)}</strong>
             </div>
             <div class="loc">
               <span>LOCALIZACIÓN</span>
               <strong>${escapeHtml(current.localizacion)}</strong>
             </div>
+            ${current.medidorGeneracion ? `
+            <div class="gen">
+              <span>MEDIDOR GENERACIÓN · GENERACIÓN DISTRIBUIDA</span>
+              <strong>${escapeHtml(current.medidorGeneracion)}</strong>
+            </div>` : ''}
           </div>
 
           ${READING_MODE === 'residencial' ? `
           <div class="reading-entry reading-entry-priority">
-            <label for="cnflResidentialReadingInput">LECTURA DEL MEDIDOR</label>
+            <label for="cnflResidentialReadingInput">${current.medidorGeneracion ? 'LECTURA MEDIDOR 4Q · ENERGÍA DEPOSITADA (CÓD. 3 O 20)' : 'LECTURA DEL MEDIDOR'}</label>
             <input id="cnflResidentialReadingInput" type="text" inputmode="decimal"
               autocomplete="off" spellcheck="false" placeholder="Anotá la lectura"
               value="${escapeHtml(String(current.lectura ?? ''))}"
               onchange="saveResidentialReadingDraft(this.value)"
               aria-describedby="cnflResidentialReadingHelp">
             <small id="cnflResidentialReadingHelp">Se guarda al salir del campo o al marcar visitado.</small>
+            ${current.medidorGeneracion ? `
+            <label for="cnflResidentialGenerationInput">LECTURA MEDIDOR GENERACIÓN · ENERGÍA GENERADA</label>
+            <input id="cnflResidentialGenerationInput" type="text" inputmode="decimal"
+              autocomplete="off" spellcheck="false" placeholder="Anotá la lectura de generación"
+              value="${escapeHtml(String(current.lecturaGeneracion ?? ''))}"
+              onchange="saveResidentialReadingDraft(this.value,'lecturaGeneracion')">` : ''}
           </div>` : ''}
 
           <div class="primary-action reading-save-priority">
@@ -136,17 +147,20 @@
 
   // El dato "lectura" ya existe en el modelo: recuperar su captura
   // únicamente en residencial, sin cambiar el flujo de Demanda.
-  window.saveResidentialReadingDraft = function (value) {
+  // field: 'lectura' (medidor principal o 4Q) o 'lecturaGeneracion' (generación distribuida).
+  window.saveResidentialReadingDraft = function (value, field = 'lectura') {
     if (READING_MODE !== 'residencial') return false;
+    if (field !== 'lectura' && field !== 'lecturaGeneracion') return false;
     const current = readingOrders.find(o => o.status !== 'read');
     if (!current) return false;
+    if (field === 'lecturaGeneracion' && !current.medidorGeneracion) return false;
     const lectura = String(value ?? '').trim();
     if (lectura && !/^\d+(?:[.,]\d+)?$/.test(lectura)) {
       showReadingToast('La lectura debe contener solo números.');
       return false;
     }
-    if (String(current.lectura ?? '') !== lectura) {
-      current.lectura = lectura;
+    if (String(current[field] ?? '') !== lectura) {
+      current[field] = lectura;
       saveReadingState();
     }
     return true;
@@ -160,6 +174,11 @@
       const input = document.getElementById('cnflResidentialReadingInput');
       if (input && !window.saveResidentialReadingDraft(input.value)) {
         input.focus();
+        return;
+      }
+      const generation = document.getElementById('cnflResidentialGenerationInput');
+      if (generation && !window.saveResidentialReadingDraft(generation.value, 'lecturaGeneracion')) {
+        generation.focus();
         return;
       }
     }
@@ -274,9 +293,11 @@
       const visited = o.status === 'read';
       const deferred = !visited && Number(o.deferCount || 0) > 0;
       const label = visited ? 'VISITADO' : (deferred ? 'PENDIENTE · POSPUESTO' : 'PENDIENTE');
-      const lecturaLabel = READING_MODE === 'residencial' && String(o.lectura ?? '').trim()
-        ? `<span class="list-reading-value">LECTURA: ${escapeHtml(String(o.lectura))}</span>`
-        : '';
+      const lecturaLabel = (READING_MODE === 'residencial' && String(o.lectura ?? '').trim()
+        ? `<span class="list-reading-value">${o.medidorGeneracion ? 'LECTURA 4Q' : 'LECTURA'}: ${escapeHtml(String(o.lectura))}</span>`
+        : '') + (READING_MODE === 'residencial' && o.medidorGeneracion && String(o.lecturaGeneracion ?? '').trim()
+        ? `<span class="list-reading-value">GENERACIÓN: ${escapeHtml(String(o.lecturaGeneracion))}</span>`
+        : '');
       const click = visited
         ? `onclick="editSavedReading('${o.localizacion}')"`
         : `onclick="setNextReading('${o.localizacion}')"`;
@@ -339,10 +360,15 @@
         const timePart = o.status === 'read' && o.readAt
           ? ' · ' + new Date(o.readAt).toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit'})
           : '';
-        const lecturaPart = READING_MODE === 'residencial' && String(o.lectura ?? '').trim()
-          ? ' · Lectura ' + String(o.lectura).trim()
-          : '';
-        lines.push(`${String(i+1).padStart(2,'0')}. ${routePart}Localización ${o.localizacion} · Medidor ${o.medidor} · ${status}${lecturaPart}${timePart}`);
+        const lecturaPart = (READING_MODE === 'residencial' && String(o.lectura ?? '').trim()
+          ? (o.medidorGeneracion ? ' · Lectura 4Q ' : ' · Lectura ') + String(o.lectura).trim()
+          : '') + (o.medidorGeneracion && String(o.lecturaGeneracion ?? '').trim()
+          ? ' · Lectura generación ' + String(o.lecturaGeneracion).trim()
+          : '');
+        const meterPart = o.medidorGeneracion
+          ? `Medidor 4Q ${o.medidor} · Medidor generación ${o.medidorGeneracion}`
+          : `Medidor ${o.medidor}`;
+        lines.push(`${String(i+1).padStart(2,'0')}. ${routePart}Localización ${o.localizacion} · ${meterPart} · ${status}${lecturaPart}${timePart}`);
       });
 
     return lines.join('\n');

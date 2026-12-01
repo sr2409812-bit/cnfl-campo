@@ -21,11 +21,11 @@
 
 ## Riesgos
 - **Almacenamiento:** ninguno; la página solo lee.
-- **Service worker:** precarga `panel.html` y `panel.js`; `CACHE_NAME` sube a `cnfl-campo-v79`.
+- **Service worker:** precarga `panel.html` y `panel.js`; `CACHE_NAME` sube a `cnfl-campo-v79` (v78 fue el lector LMR0475).
 - **Interpretación:** cada orden mezcla traslado y atención (decisión 0003). Son tiempos de uso propio, no una evaluación.
 
 ## Evidencia
-- `node --test`: 277/277. Pruebas nuevas en `tests/panel.test.cjs`: tiempos por orden y atípica, jornada cerrada que no sigue corriendo, jornada archivada sin cerrar, medición apagada, solo lectura sin HTML dinámico ni GPS/red, accesos y precarga.
+- `node --test`: 277/277 en la rama; 290/290 tras juntarla con el lector LMR0475 (#70). Pruebas nuevas en `tests/panel.test.cjs`: tiempos por orden y atípica, jornada cerrada que no sigue corriendo, jornada archivada sin cerrar, medición apagada, solo lectura sin HTML dinámico ni GPS/red, accesos y precarga.
 - Navegador, Chromium 390×844, con datos ficticios: avance 4 de 6; mediana 11:00, promedio 17:30 y P90 40:00, con la orden 4 «atípica»; la jornada del día anterior aparece en la tabla y la tabla entra en el ancho del teléfono. El menú durante la jornada muestra Mi jornada, Mi panel y tiempos, Lectura de demanda y Respaldo. «Ver mis tiempos» abre el panel. Sin errores de script.
 
 ## Cómo revertir

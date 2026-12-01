@@ -96,6 +96,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 .reading-ident span{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.8px}
 .reading-ident strong{display:block;color:var(--navy);font-size:28px;line-height:1;margin-top:6px;font-weight:900;font-family:"SFMono-Regular",Consolas,monospace}
 .reading-ident .loc strong{font-size:19px;margin-top:10px}
+.reading-ident .gen{grid-column:1/-1;border-right:none;border-top:1px solid var(--line);background:#FFF8EC}
+.reading-ident .gen span{color:#663600}
+#cnflResidentialGenerationInput{margin-top:6px}
+.reading-entry label[for="cnflResidentialGenerationInput"]{display:block;margin-top:14px}
+.pdf-review .review-failed ul{margin:6px 0;padding-left:18px}
 .gps-line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .gps-status{font-size:11px;font-weight:900;color:var(--ok)}
 .gps-status.new{color:var(--cnfl-blue)}

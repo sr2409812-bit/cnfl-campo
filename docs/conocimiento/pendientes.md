@@ -25,3 +25,7 @@ Estado en `main` @ `4dcdaae` (2026-11-23). Los issues con etiqueta `auditoria` s
 ## 2026-11-24
 - Correo de consulta a TI (don Arturo Sánchez Maroto, copia a don Geiner Murillo) **enviado** por el propietario: geolocalización SIGEL → GPS automático, sesiones/acceso, datos y respaldo, hospedaje. Compartir la base de referencia con el grupo queda en espera de la respuesta.
 - Rediseño aprobado por etapas conservando la estética actual. Etapa 1 en PR #61 (cronómetro junto a la orden actual). Siguientes: barra de navegación y pantalla de la orden; luego «Mis tiempos» (capa 5, antes corregir correcciones que cruzan las 06:00).
+
+## 2026-11-30
+- Lector LMR0475 (generación distribuida) y carga parcial por archivo en Residencial: PR de la rama `feat/residencial-lmr0475-y-carga-parcial`. Falta probarlo en el teléfono con una hoja LMR0475 real.
+- Media: agregar casos LMR0475 al generador de `validation/reading-pdf` (hoy se cubren con pruebas unitarias sintéticas).
