@@ -27,6 +27,22 @@
       ?Object.keys(all.timers):[];
   }
 
+  function clipPauses(timer,endIso,nowMs){
+    const endMs=Date.parse(endIso),t=v=>Date.parse(v);
+    if(timer.pauses.some(p=>t(p[0])>nowMs||(p[1]!==null&&t(p[1])>nowMs)))return timer;
+    return {...timer,pauses:timer.pauses.filter(p=>t(p[0])<=endMs)
+      .map(p=>[p[0],p[1]===null||t(p[1])>endMs?endIso:p[1],...(p.length>2?[p[2]]:[])])};
+  }
+
+  // Igual que Mi jornada: con la ruta sin armar ni órdenes hechas, se retoma en el mapa.
+  function destination(J,j,progress){
+    const older=j.date!==J.stamp()?'&continuar_anterior=1':'';
+    const toMap=j.step==='map'&&!(progress&&progress.done>0);
+    return toMap
+      ?'mapa.html?tipo='+encodeURIComponent(j.module)+'&volver='+encodeURIComponent(j.module)+'&jornada=1'+older
+      :J.pages[j.module]+'?jornada=1'+older;
+  }
+
   // Una orden es atípica si dura más del doble de la mediana de su jornada.
   function orderBars(durations,medianMs){
     const max=Math.max(0,...durations);
@@ -52,10 +68,15 @@
       const journey=byId.get(id)||null;
       const open=!!(active&&active.id===id);
       const q=T.completionsWithQuality(events,id);
-      let end=journey&&journey.finishedAt?journey.finishedAt:null;
+      let end=journey&&journey.finishedAt?journey.finishedAt:null,measured=timer;
       // Archivada sin cerrar: termina en su última orden finalizada, no en «ahora».
-      if(!open&&!end)end=new Date(q.times.length?q.times[q.times.length-1]:Date.parse(timer.startedAt)).toISOString();
-      const s=T.summarize(timer,q.times,{nowMs,finishedAt:open?null:end,clockIssue:q.clockIssue});
+      // Las pausas posteriores a ese final son legítimas: se recortan para que no
+      // parezcan un reloj alterado. Una marca posterior a «ahora» sí lo es y se deja.
+      if(!open&&!end){
+        end=new Date(q.times.length?q.times[q.times.length-1]:Date.parse(timer.startedAt)).toISOString();
+        measured=clipPauses(timer,end,nowMs);
+      }
+      const s=T.summarize(measured,q.times,{nowMs,finishedAt:open?null:end,clockIssue:q.clockIssue});
       if(!s)continue;
       rows.push({
         journeyId:id,open,closed:!!(journey&&journey.finishedAt),
@@ -84,11 +105,6 @@
   function card(title){const c=el('section','card');c.append(el('h2',null,title));return c;}
   function stat(value,label){const d=el('div','pn-stat');d.append(el('strong',null,value),el('span',null,label));return d;}
 
-  function destination(J,j){
-    const older=j.date!==J.stamp()?'&continuar_anterior=1':'';
-    return J.pages[j.module]+'?jornada=1'+older;
-  }
-
   function renderCurrent(main,data,J,T){
     const c=card(data.current?(data.current.older?'Quedó abierta la jornada del '+fmtDate(data.current.journey.date):'Jornada en curso'):'Sin jornada abierta');
     if(!data.current){
@@ -110,7 +126,7 @@
       c.append(el('p','pn-meta',(s.paused?'En pausa · ':'')+'orden actual '+T.format(s.currentOrderMs)+' · jornada '+T.format(s.effectiveMs)));
     }
     const actions=el('div','pn-actions');
-    const go=el('a','pn-btn primary',cur.older?'VER LA JORNADA':'CONTINUAR TRABAJO');go.href=cur.older?'campo.html?inicio=1':destination(J,cur.journey);
+    const go=el('a','pn-btn primary',cur.older?'VER LA JORNADA':'CONTINUAR TRABAJO');go.href=cur.older?'campo.html?inicio=1':destination(J,cur.journey,cur.progress);
     const home=el('a','pn-btn ghost','MI JORNADA');home.href='campo.html?inicio=1';
     actions.append(go,home);c.append(actions);
     main.append(c);
@@ -183,7 +199,7 @@
     main.append(el('p','pn-note','Estos tiempos son para tu propio uso y no son una evaluación. Quedan solo en este teléfono y entran en el respaldo.'));
   }
 
-  const api=Object.freeze({build,orderBars,fmtDate,render});
+  const api=Object.freeze({build,orderBars,fmtDate,render,destination,clipPauses});
   root.CNFLPanel=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 

@@ -96,3 +96,34 @@ test('panel: página, accesos y precarga',()=>{
   const css=fs.readFileSync(path.join(ROOT,'journey.css'),'utf8');
   assert.ok(css.includes('body.cnfl-in-journey .cnfl-global-drawer a[data-module]:not([data-module="jornada"]):not([data-module="panel"])'),'el panel queda en el menú durante la jornada');
 });
+
+// ── Revisión de Codex (PR #71) ──────────────────────────────────────────────
+test('panel · Codex: una pausa después de la última orden no invalida una jornada archivada',()=>{
+  const {s,j}=fixture();
+  timer.setPaused(s,true,{now:T('09:15')});           // pausa después de la última orden (09:10)
+  s.setItem('cnfl_journeys_v1',JSON.stringify({active:null,history:[{...j,step:'work'}]}));
+  const d=panel.build(s,{nowMs:T('20:00').getTime()});
+  assert.equal(d.history[0].summary.quality,'observed');
+  assert.equal(d.history[0].summary.effectiveMs,70*60000);
+  assert.equal(d.history[0].summary.medianMs,11*60000);
+});
+
+test('panel · Codex: una marca posterior a «ahora» sigue siendo reloj alterado',()=>{
+  const {s,j}=fixture();
+  const all=JSON.parse(s.getItem('cnfl_operation_timer_v1'));
+  all.timers[j.id].pauses.push([T('23:00').toISOString(),null]);
+  s.setItem('cnfl_operation_timer_v1',JSON.stringify(all));
+  s.setItem('cnfl_journeys_v1',JSON.stringify({active:null,history:[{...j,step:'work'}]}));
+  assert.equal(panel.build(s,{nowMs:T('20:00').getTime()}).history[0].summary.quality,'invalid_timing');
+});
+
+test('panel · Codex: «Continuar trabajo» retoma el mapa si la ruta no está armada, como Mi jornada',()=>{
+  const today=journey.stamp();
+  const j={module:'demanda',date:today,step:'map'};
+  assert.equal(panel.destination(journey,j,{done:0}),'mapa.html?tipo=demanda&volver=demanda&jornada=1');
+  assert.equal(panel.destination(journey,j,{done:2}),'lectura.html?jornada=1');
+  assert.equal(panel.destination(journey,{...j,step:'work'},{done:0}),'lectura.html?jornada=1');
+  assert.equal(panel.destination(journey,{...j,date:'2000-01-01',step:'work'},{done:0}),'lectura.html?jornada=1&continuar_anterior=1');
+  const home=fs.readFileSync(path.join(ROOT,'campo.html'),'utf8');
+  assert.ok(home.includes("const toMap=active.step==='map'&&!(j.progress(localStorage,active.module).done>0);"),'misma regla que Mi jornada');
+});
