@@ -48,7 +48,8 @@ const CORE_ASSETS = [
   './operational-stats.js',
   './operational-events.js',
   './operational-timer.js',
-  './operational-timer-ui.js'
+  './operational-timer-ui.js',
+  './nav-links.js'
 ];
 
 const OPTIONAL_ASSETS = [
