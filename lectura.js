@@ -365,6 +365,11 @@ function archiveReadingEvent(order) {
     status: order.status,
     at: order.readAt || new Date().toISOString()
   };
+  // Generación distribuida (LMR0475): el historial conserva las dos mediciones.
+  if (order.medidorGeneracion) {
+    event.medidorGeneracion = order.medidorGeneracion;
+    event.lecturaGeneracion = String(order.lecturaGeneracion || '');
+  }
   const history = loadJson(READING_HISTORY_KEY, []);
   history.unshift(event);
   localStorage.setItem(READING_HISTORY_KEY, JSON.stringify(history.slice(0, 1500)));

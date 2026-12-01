@@ -162,3 +162,25 @@ test('LMR0475 · Codex: en un mismo lote, la inspección y la hoja de generació
   assert.equal(o[0].medidorGeneracion,'7000002');
   assert.equal(o[0].sourceRoute,'1111-1','la inspección creó la parada y la hoja la completó');
 });
+
+test('LMR0475 · Codex: el historial de visitas guarda las dos mediciones',()=>{
+  const src=fs.readFileSync(path.join(__dirname,'../lectura.js'),'utf8');
+  const start=src.indexOf('function archiveReadingEvent(');
+  const fn=src.slice(start,src.indexOf('\n}\n',start)+2);
+  const store=new Map(),records=[];
+  const c=vm.createContext({
+    readingRouteInfo:{routeId:'residential-1',name:'Ruta ficticia'},READING_MODE:'residencial',READING_HISTORY_KEY:'hist',
+    loadJson:(k,d)=>store.has(k)?JSON.parse(store.get(k)):d,
+    localStorage:{setItem:(k,v)=>store.set(k,v)},
+    window:{CNFLStore:{putRecord:(ns,id,ev)=>{records.push({ns,ev});return Promise.resolve();}}}
+  });
+  vm.runInContext(fn,c);
+  c.archiveReadingEvent({localizacion:'0900000475',medidor:'7000001',lectura:'123',medidorGeneracion:'7000002',lecturaGeneracion:'45',status:'read',readAt:'2026-01-15T15:00:00.000Z'});
+  c.archiveReadingEvent({localizacion:'0900000476',medidor:'7000003',lectura:'9',status:'read',readAt:'2026-01-15T15:05:00.000Z'});
+  const hist=JSON.parse(store.get('hist'));
+  assert.equal(hist[1].medidorGeneracion,'7000002');
+  assert.equal(hist[1].lecturaGeneracion,'45');
+  assert.equal(hist[0].medidorGeneracion,undefined,'las paradas comunes no cambian');
+  assert.equal(records[0].ns,'residential-reading-events');
+  assert.equal(records[0].ev.lecturaGeneracion,'45');
+});
