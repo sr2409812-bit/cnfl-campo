@@ -13,7 +13,7 @@ Sin uso: `lectura-pdf.js`, `lectura-pdf-v2.js`, `lectura-pdf-v3.js`, `lectura-pd
 Ver [../formatos-pdf/](../formatos-pdf/). Validación: `validation/reading-pdf/` (51 casos).
 
 ## Pruebas
-`lmr0050-demand`, `reading-pdf-validation`, `residential-import`, `residential-reading-entry`, `field-route`, `field-route-integration`.
+`lmr0475-generacion`, `lmr0050-demand`, `reading-pdf-validation`, `residential-import`, `residential-reading-entry`, `field-route`, `field-route-integration`.
 
 ## Reglas
 - `501` = medidor no accesible; no es una lectura.
@@ -24,6 +24,7 @@ Ver [../formatos-pdf/](../formatos-pdf/). Validación: `validation/reading-pdf/`
 
 ## Historial
 - 2026-11-23: [incidente LMR0050 con Contrato vacío](../incidentes/2026-11-23-lmr0050-contrato-vacio.md), resuelto en PR #56.
+- 2026-11-30: [incidente: Residencial no cargaba un lote con una hoja LMR0475](../incidentes/2026-11-30-residencial-lote-con-lmr0475.md). Se agrega el lector [LMR0475](../formatos-pdf/lmr0475.md) y la carga parcial por archivo en Residencial.
 
 ## Pendientes
 - Media: caso de Contrato vacío en el generador de `validation/reading-pdf`.
