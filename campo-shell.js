@@ -34,6 +34,7 @@
         '<div><div class="drawer-title">CNFL CAMPO</div><div class="drawer-sub">TRABAJO EN CAMPO</div></div>'+
       '</div>'+
       '<a href="campo.html?inicio=1" data-module="jornada"><i class="fa-solid fa-calendar-day"></i><span>Mi jornada</span></a>'+
+      '<a href="panel.html" data-module="panel"><i class="fa-solid fa-chart-column"></i><span>Mi panel y tiempos</span></a>'+
       '<div class="drawer-label">TIPO DE TRABAJO</div>'+
       '<a href="index.html" data-module="cortes"><i class="fa-solid fa-bolt"></i><span>Cortes</span></a>'+
       '<a href="lectura.html" data-module="demanda"><i class="fa-solid fa-gauge-high"></i><span>Lectura de demanda</span></a>'+

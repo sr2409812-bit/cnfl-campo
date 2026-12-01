@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#00264D"><title>CNFL Campo · Mi jornada</title>
-<link rel="stylesheet" href="journey.css?v=20261125-etapa2a"><script src="journey.js?v=20261125-etapa2a"></script></head>
+<link rel="stylesheet" href="journey.css?v=20261130-panel"><script src="journey.js?v=20261125-etapa2a"></script></head>
 <body class="cnfl-day-home"><header><strong>CNFL CAMPO</strong><small>MI JORNADA</small></header><main>
 <h1 id="greeting">Mi jornada</h1><p id="intro">Elegí el trabajo y continuá con las herramientas de cada módulo.</p>
-<section id="resume" class="card" hidden><h2 id="resumeTitle">Jornada en curso</h2><p id="resumeText"></p><button id="continue" class="primary">CONTINUAR TRABAJO</button><button id="closeJourney" class="ghost" type="button">CERRAR JORNADA</button><p id="closeMessage" role="status"></p></section>
+<section id="resume" class="card" hidden><h2 id="resumeTitle">Jornada en curso</h2><p id="resumeText"></p><button id="continue" class="primary">CONTINUAR TRABAJO</button><button id="closeJourney" class="ghost" type="button">CERRAR JORNADA</button><a class="secondary" href="panel.html">Ver mi panel y mis tiempos</a><p id="closeMessage" role="status"></p></section>
 <section id="start" class="card"><h2>¿Listo para trabajar?</h2><p>Elegí el tipo de orden de hoy. Mientras dure la jornada, la app te mantiene en ese trabajo.</p><div id="types" class="types"></div></section>
 <details id="past" class="card" hidden><summary>Jornadas guardadas</summary><div id="pastList"></div></details>
-<details id="more" class="card"><summary>Otras opciones</summary><a id="generalMap" class="secondary" href="mapa.html">Mapa general</a><a class="secondary" href="backup.html">Respaldo</a></details>
+<details id="more" class="card"><summary>Otras opciones</summary><a class="secondary" href="panel.html">Mi panel y tiempos</a><a id="generalMap" class="secondary" href="mapa.html">Mapa general</a><a class="secondary" href="backup.html">Respaldo</a></details>
 </main><script>
 (function(){
  const j=window.CNFLJourney,params=new URLSearchParams(location.search);

@@ -25,7 +25,7 @@ body.cnfl-day-home #pastList pre{white-space:pre-wrap;overflow-wrap:anywhere;fon
 /* Mantener restricciones de jornada preexistentes, sin interferir
    con los controles y pestañas de navegación visibles. */
 body.cnfl-guided .summary-actions .btn-danger-ghost{display:none}
-body.cnfl-guided .cnfl-global-drawer a[data-module]:not([data-module="jornada"]):not([data-module="respaldo"]):not(.active){display:none}
+body.cnfl-guided .cnfl-global-drawer a[data-module]:not([data-module="jornada"]):not([data-module="panel"]):not([data-module="respaldo"]):not(.active){display:none}
 body.cnfl-guided.cnfl-module-mapa .cnfl-global-drawer a[data-module="mapa"]{display:none}
 body.cnfl-guided.cnfl-load-empty .route-head,
 body.cnfl-guided.cnfl-load-empty #readingGpsCard{display:none}
@@ -79,8 +79,48 @@ body.cnfl-day-home button.ghost{width:100%;min-height:48px;margin-top:10px;borde
 body.cnfl-day-home #closeMessage{color:#9b1c1c;margin:8px 0 0}
 body.cnfl-day-home #closeMessage:empty{display:none}
 body.cnfl-day-home button:focus-visible,body.cnfl-day-home a:focus-visible,body.cnfl-day-home summary:focus-visible{outline:3px solid #ff6a13;outline-offset:2px}
-body.cnfl-in-journey .cnfl-global-drawer a[data-module]:not([data-module="jornada"]):not([data-module="respaldo"]):not(.active){display:none}
+body.cnfl-in-journey .cnfl-global-drawer a[data-module]:not([data-module="jornada"]):not([data-module="panel"]):not([data-module="respaldo"]):not(.active){display:none}
 .cnfl-close-ready{background:#fff;border:1px solid #d9e0e7;border-left:5px solid #087855;border-radius:12px;padding:12px 14px;margin:10px 0 12px;display:flex;flex-direction:column;gap:4px;color:#172033}
 .cnfl-close-ready strong{font-size:16px;color:#00264d}
 .cnfl-close-ready span{font-size:13px;color:#5a6678}
 .cnfl-close-ready .cnfl-finish-controls{margin-top:8px}
+/* Mi panel y Mis tiempos (M10 · capa 5). Misma estética: azul noche, azul CNFL, naranja de acento. */
+body.cnfl-panel .card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:#00264d;margin:0 0 10px}
+body.cnfl-panel .card h3{font-size:15px;margin:16px 0 4px;color:#00264d}
+body.cnfl-panel .pn-sub{font-size:16px;font-weight:700;color:#172033;margin:0 0 10px}
+body.cnfl-panel .pn-meta{margin:10px 0 0;font-size:14px;color:#5a6678;font-variant-numeric:tabular-nums}
+body.cnfl-panel .pn-note{font-size:13px;color:#5a6678;margin:4px 0 8px}
+body.cnfl-panel .pn-warn{color:#9b1c1c;font-weight:700}
+body.cnfl-panel .pn-progress-line{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#5a6678}
+body.cnfl-panel .pn-progress-line strong{font-size:20px;color:#00264d}
+body.cnfl-panel .pn-track{height:10px;border-radius:5px;background:#e6ebf0;overflow:hidden;margin-top:6px}
+body.cnfl-panel .pn-fill{height:10px;background:#ff6a13}
+body.cnfl-panel .pn-actions{display:grid;gap:10px;margin-top:14px}
+body.cnfl-panel .pn-btn{display:flex;align-items:center;min-height:50px;padding:0 14px;border-radius:9px;font-size:15px;font-weight:800;text-decoration:none}
+body.cnfl-panel .pn-btn.primary{background:#0033a0;color:#fff;border:1px solid #0033a0}
+body.cnfl-panel .pn-btn.ghost{background:#fff;color:#0033a0;border:2px solid #0033a0}
+body.cnfl-panel .pn-btn:focus-visible{outline:3px solid #ff6a13;outline-offset:2px}
+body.cnfl-panel .pn-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#00264d;color:#fff;border-radius:10px;padding:12px}
+body.cnfl-panel .pn-big .pn-stat strong{font-size:24px;color:#fff}
+body.cnfl-panel .pn-big .pn-stat span{color:#c8d3e6}
+body.cnfl-panel .pn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+body.cnfl-panel .pn-grid .pn-stat{background:#f3f6f9;border-radius:9px;padding:10px}
+body.cnfl-panel .pn-stat{display:flex;flex-direction:column-reverse;gap:2px;min-width:0}
+body.cnfl-panel .pn-stat strong{font-size:20px;font-weight:900;color:#00264d;font-variant-numeric:tabular-nums;line-height:1.1}
+body.cnfl-panel .pn-stat span{font-size:13px;color:#5a6678}
+body.cnfl-panel .pn-bars{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+body.cnfl-panel .pn-bars li{display:grid;grid-template-columns:26px minmax(0,1fr) 78px;align-items:center;gap:8px}
+body.cnfl-panel .pn-n{font-size:14px;font-weight:700;color:#5a6678}
+body.cnfl-panel .pn-bar{display:block;height:16px;background:#e6ebf0;border-radius:4px;overflow:hidden}
+body.cnfl-panel .pn-bar-fill{display:block;height:16px;background:#0033a0;border-radius:4px}
+body.cnfl-panel .pn-bar-fill.atypical{background:#b42318}
+body.cnfl-panel .pn-val{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;font-variant-numeric:tabular-nums}
+body.cnfl-panel .pn-val strong{font-size:15px;color:#172033}
+body.cnfl-panel .pn-val small{font-size:11px;font-weight:800;color:#b42318}
+body.cnfl-panel .pn-table-wrap{overflow-x:auto}
+body.cnfl-panel .pn-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+body.cnfl-panel .pn-table th,body.cnfl-panel .pn-table td{padding:8px 4px;border-top:1px solid #e6ebf0;text-align:right;white-space:nowrap}
+body.cnfl-panel .pn-table th[scope=row],body.cnfl-panel .pn-table thead th:first-child{text-align:left}
+body.cnfl-panel .pn-table th[scope=row]{white-space:normal}
+body.cnfl-panel .pn-table thead th{color:#5a6678;font-size:12px;border-top:none}
+.cnfl-timer .tm-link{display:inline-flex;align-items:center;min-height:48px;margin-top:6px;color:#0033a0;font-weight:800;font-size:14px;text-decoration:underline}

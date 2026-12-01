@@ -106,6 +106,7 @@
     refs.pause.onclick=()=>{T.setPaused(localStorage,!refs.paused);refresh();};
     actions.append(refs.pause);card.append(actions);
     if(isMap)card.append(el('p','tm-note','Cada orden se cuenta desde la anterior hasta que la finalizás: incluye traslado y atención. Las pausas no cuentan.'));
+    const more=el('a','tm-link','Ver mis tiempos');more.href='panel.html';card.append(more);
   }
 
   function update(){
