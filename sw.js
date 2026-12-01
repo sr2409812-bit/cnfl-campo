@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cnfl-campo-v78';
+const CACHE_NAME = 'cnfl-campo-v79';
 
 const CORE_ASSETS = [
   './',
@@ -49,7 +49,9 @@ const CORE_ASSETS = [
   './operational-events.js',
   './operational-timer.js',
   './operational-timer-ui.js',
-  './nav-links.js'
+  './nav-links.js',
+  './panel.html',
+  './panel.js'
 ];
 
 const OPTIONAL_ASSETS = [

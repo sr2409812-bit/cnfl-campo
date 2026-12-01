@@ -58,9 +58,9 @@ test('la barra guiada flotante desaparece y la navegación propia de cada módul
   for(const file of ['index.html','lectura.html','lectura-residencial.html',
                      'notificaciones.html','mapa.html','campo.html']){
     const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-    assert.ok(html.includes('journey.css?v=20261125-etapa2a'),file+' sin CSS nuevo');
+    assert.ok(html.includes('journey.css?v=20261130-panel'),file+' sin CSS nuevo');
     if(file!=='campo.html')
-      assert.ok(html.includes('campo-shell.js?v=20261125-etapa2a'),file+' sin JS nuevo');
+      assert.ok(html.includes('campo-shell.js?v=20261130-panel'),file+' sin JS nuevo');
   }
   assert.ok(fs.readFileSync(path.join(__dirname,'../mapa.html'),'utf8').includes('mapa.js?v=20261118-no-guide1'));
 });
