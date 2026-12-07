@@ -19,3 +19,5 @@ Cada capa es un PR propio hacia `main`, en orden, con su documento, pruebas sint
 
 ## Puntos de captura previstos (de M10-003)
 `app.js:672` `setOrderStatus`, `mapa-data.js:82` `setCutStatus`, `lectura.js:313` `markCurrentReading`, `lectura-ux.js:100` `markCurrentVisit` y `:239` `editSavedReading`, `notificaciones.html:56-57` `markDone` y `undoLastVisit` (líneas verificadas en `4dcdaae`). Cualquier cambio en estas funciones debe revisar la captura.
+
+> **Corrección de cita (auditoría 2026-W48, sin cambio de sentido):** las líneas anteriores no coincidían con el código, ni siquiera en `4dcdaae`. Ubicación real en `ed7daff` (auditoría 2026-W49): `app.js:830` `setOrderStatus`, `mapa-data.js:82` `setCutStatus`, `lectura.js:336` `markCurrentReading`, `lectura-ux.js:169` `markCurrentVisit`, `lectura-ux.js:263` `editSavedReading`, `notificaciones.html:207` `markDone` y `notificaciones.html:226` `undoLastVisit`. Mejor buscarlas por nombre: las líneas cambian.

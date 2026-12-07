@@ -1,6 +1,6 @@
 # Formatos de listados PDF
 
-El lector en uso es `lectura-pdf-v4.js`; `parseReadingPdfLayout` (`lectura-pdf-v4.js:310`) prueba los formatos en orden. Los archivos `lectura-pdf.js`, `-v2`, `-v3` y `-hotfix` no los carga ninguna página.
+El lector en uso es `lectura-pdf-v4.js`; `parseReadingPdfLayout` (`lectura-pdf-v4.js:312` en `ed7daff`) prueba los formatos en orden. Los archivos `lectura-pdf.js`, `-v2`, `-v3` y `-hotfix` no los carga ninguna página.
 
 Principio del lector (estricto): si no puede comprobar que leyó **todos** los registros de un PDF, no carga nada de ese PDF. Es preferible bloquear una jornada que cargar una incorrecta. Desde 2026-11-30, en Residencial con varios PDF, uno que no se puede comprobar ya no frena a los demás: no aporta ningún medidor y se nombra en la revisión antes de guardar. La salida de emergencia en campo es **"Ingresar lista manualmente"** (formato `Localización Medidor`, una por línea).
 
