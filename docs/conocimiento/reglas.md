@@ -29,7 +29,7 @@ Fuente principal: [`AGENTS.md`](../../AGENTS.md) (raíz del repo). Si este resum
 ## Cambios que arrastran otros cambios
 | Si el cambio… | Entonces también |
 |---|---|
-| Toca un archivo de `CORE_ASSETS` en `sw.js` | Subir `CACHE_NAME`; actualizar `?v=` en **todas** las páginas que lo cargan. El SW usa `ignoreSearch:true` (`sw.js:97`, `sw.js:104`), así que `?v=` solo no basta. |
+| Toca un archivo de `CORE_ASSETS` en `sw.js` | Subir `CACHE_NAME`; actualizar `?v=` en **todas** las páginas que lo cargan. Sin señal, el SW responde desde la caché sin mirar el `?v=` (`sw.js:103`, `sw.js:110`, `sw.js:149`, en `ed7daff`). Solo un `CACHE_NAME` nuevo vuelve a precargar todo. |
 | Agrega un script | Cargarlo en la página antes de `campo-shell.js`, agregarlo a `CORE_ASSETS` y crear su prueba. |
 | Toca claves `cnfl_` o IndexedDB | Avisar el riesgo antes de proponer; verificar respaldo/restauración en `backup.js`; prueba destructiva antes de jornada. |
 | Toca el lector PDF | `validation/reading-pdf` antes y después. |
