@@ -1,9 +1,9 @@
 # Pendientes y deuda técnica
 
-Estado en `main` @ `ed7daff` (2026-12-06, auditoría 2026-W49). Los issues con la etiqueta `auditoria` son el registro vivo; esta lista es la foto consolidada.
+Estado en `main` @ `ed7daff` (revisado otra vez el 2026-12-13, auditoría 2026-W50; sin commits nuevos desde W49). Los issues con la etiqueta `auditoria` son el registro vivo; esta lista es la foto consolidada.
 
 ## Alta
-- **Notificaciones:** `notification-stops.js` publica 16 pares localización + coordenadas con forma de datos reales, sin marca de ficticios (#65). Esperando la decisión del propietario desde el 2026-11-30.
+- **Notificaciones:** `notification-stops.js` publica 16 pares localización + coordenadas con forma de datos reales, sin marca de ficticios (#65). Esperando la decisión del propietario desde el 2026-11-30 (14 días al 2026-12-13).
 - **Lecturas:** probar el lector LMR0475 (PR #70, en `main`) en el teléfono con una hoja real.
 - **Base:** `sw.js` precarga archivos que ninguna página usa: `lectura-pdf.js`, `-v2`, `-v3`, `-hotfix`, `lectura-residential-flow.js`, `hoy.css` y `hoy.js`, más `hoy.html`, que solo redirige. Toca el service worker: necesita aprobación.
 - **Datos:** prueba destructiva de persistencia en un teléfono real (capa 6 de M10).
@@ -11,6 +11,7 @@ Estado en `main` @ `ed7daff` (2026-12-06, auditoría 2026-W49). Los issues con l
 
 ## Media
 - **M10:** el motor de estadísticas (`operational-stats.js`, `summarizeJourney`) filtra por día operativo (`operational-stats.js:130-131`) antes de resolver las correcciones. Si una jornada cruza las 06:00 y se reabre o deshace una orden del día anterior, el resumen de ese día la sigue contando y el del día siguiente reporta `orphan_correction` (`operational-stats.js:182`). Hallazgo de Codex en el PR #59, verificado y todavía vigente en `ed7daff`. Solo afecta con la medición encendida. El panel de la capa 5 (PR #71) no usa `summarizeJourney`.
+- **Flujos:** el PR #74 (conocimiento W49) y el PR #71 (capa 5) chocan en `areas/ideas-y-futuro.md` si se fusionan los dos (`git merge-tree`, auditoría 2026-W50). Propuesta: fusionar primero #71 y rehacer la base sobre `main`.
 - **Flujos:** el PR #69 (base de conocimiento W48) quedó en conflicto. Su contenido se rehízo sobre `main` en el PR de la auditoría 2026-W49; propuesta: cerrar #69 cuando se apruebe ese PR.
 - **Lecturas:** agregar casos LMR0475 y el caso de Contrato vacío al generador de `validation/reading-pdf` (hoy LMR0475 se cubre con pruebas unitarias sintéticas).
 - **Lecturas:** archivar los lectores PDF sin uso.
@@ -31,6 +32,8 @@ Estado en `main` @ `ed7daff` (2026-12-06, auditoría 2026-W49). Los issues con l
 - PR #66: guardia de coherencia entre las páginas y la precarga del service worker (solo prueba, auditoría 2026-W48).
 - PR #67: respaldo y restauración de `cnfl_journeys_v1` con los campos de cierre de la etapa 2a (solo prueba, auditoría 2026-W48).
 - PR #72: respaldo y restauración de `medidorGeneracion` y `lecturaGeneracion` de LMR0475 (solo prueba, auditoría 2026-W49).
+- PR #74 y el PR de la auditoría 2026-W50: informes y base de conocimiento.
+- Verificado el 2026-12-13: la rama del #71 con #66, #67 y #72 encima pasa `node --test` 298/298.
 
 ## Resuelto
 - 2026-12-01: etapa 2b del rediseño (Waze y Maps abren la app sin señal) fusionada en el PR #64, `CACHE_NAME` v77.
