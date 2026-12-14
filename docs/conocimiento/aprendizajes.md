@@ -14,7 +14,7 @@ Formato: fecha · tipo · aprendizaje · fuente. Tipos: patrón, preferencia, co
 
 ## Lecciones técnicas
 - 2026-11-23 · lección · Los listados reales pueden traer columnas vacías sin marcador; distinguir vacío permitido de vacío bloqueante. · incidente LMR0050
-- 2026-11-23 · lección · El service worker ignora `?v=`; todo cambio en archivos precargados exige `CACHE_NAME` nuevo. · `sw.js:97`
+- 2026-11-23 · lección · El service worker ignora `?v=`; todo cambio en archivos precargados exige `CACHE_NAME` nuevo. · `sw.js:103`, `sw.js:110`, `sw.js:149` en `ed7daff` (la base citaba `sw.js:97`; corregido en la auditoría 2026-W50)
 - 2026-11-23 · lección · Ante un bloqueo del lector en jornada, la salida es el ingreso manual `Localización Medidor`. · `lectura.html`
 - 2026-11-23 · lección · Codex revisa cada PR automáticamente al marcarlo listo. · PR #56
 - 2026-11-23 · lección · El repo es público: el conocimiento operativo sensible no se versiona aquí. · decisión 0006
@@ -22,3 +22,4 @@ Formato: fecha · tipo · aprendizaje · fuente. Tipos: patrón, preferencia, co
 - 2026-11-29 · lección · La guardia de datos reales solo revisa `docs/conocimiento/`. El código y las pruebas también pueden traer datos con forma real. · issue #65
 - 2026-12-06 · lección · Un PR de documentación de la auditoría queda en conflicto si se fusiona antes otro PR que toque `docs/conocimiento/` (#69 tras #70). La auditoría siguiente lo rehace sobre `main` en vez de tocar la rama vieja. · auditoría 2026-W49
 - 2026-12-06 · lección · Cuando cambian los datos que se guardan (campos nuevos en una clave `cnfl_`), conviene una prueba de respaldo y restauración aunque `backup.js` copie la clave completa: deja fijo el comportamiento. · PR #72
+- 2026-12-13 · lección · Dos PR abiertos que tocan las mismas fichas de `docs/conocimiento/` chocan aunque cada uno esté limpio contra `main` (#74 y #71). La auditoría revisa el cruce con `git merge-tree` y recomienda el orden de fusión. · auditoría 2026-W50
