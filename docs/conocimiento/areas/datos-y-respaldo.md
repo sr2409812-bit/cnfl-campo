@@ -9,7 +9,7 @@ Capa de almacenamiento común (`data-store.js`) sobre IndexedDB `cnfl_campo_db` 
 `data-store.js`, `backup.html`, `backup.js`.
 
 ## Pruebas
-`backup-transfer`.
+`backup-transfer`, `operational-backup`. El respaldo de `cnfl_journeys_v1` con los campos de cierre de la etapa 2a está propuesto en el PR #67. El de los campos de generación distribuida de LMR0475 (`medidorGeneracion`, `lecturaGeneracion`), en el PR #72.
 
 ## Reglas
 - Antecedente: pérdida de ~20 puntos en una versión previa (No verificado en código).
@@ -20,4 +20,4 @@ Capa de almacenamiento común (`data-store.js`) sobre IndexedDB `cnfl_campo_db` 
 
 ## Pendientes
 - Alta: prueba destructiva de persistencia en teléfono real.
-- `data-store.js` se carga con `?v=` distintos según la página (ver `pendientes.md`).
+- Resuelto 2026-11-25: `data-store.js` ya se carga con un solo `?v=` (#62, PR #63).
