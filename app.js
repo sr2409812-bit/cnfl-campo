@@ -1674,9 +1674,9 @@ async function processRawOrders() {
     );
     return;
   }
-  workOrders = parsed;
 
-  const validation = validateCnflOrders(workOrders);
+  // Validar antes de tocar la bandeja: un texto rechazado no cambia la jornada activa.
+  const validation = validateCnflOrders(parsed);
   if (!validation.ok) {
     alert(
       'No cargué el texto porque falló la validación:\n\n' +
@@ -1684,6 +1684,7 @@ async function processRawOrders() {
     );
     return;
   }
+  workOrders = parsed;
 
   localStorage.removeItem('cnfl_gps_batch_stage');
   localStorage.removeItem('cnfl_last_route_meta');
