@@ -99,3 +99,14 @@ button:disabled{opacity:.48}
 
 .filters[hidden],.route-bar[hidden],.preview-panel[hidden],.list-head button[hidden]{display:none}
 .selected-actions{flex-wrap:wrap}
+
+/* Etapa D5: mapa grande sin textos fijos ni paneles de evaluación/OSRM */
+.intro[hidden],.map-gesture-hint[hidden],.map-note[hidden],.preview-panel[hidden]{display:none!important}
+main{padding:6px 8px 20px}
+.filters{gap:5px;padding:2px 1px 6px}
+.filters button,.map-toolbar button,.list-head button{min-height:36px;padding:0 10px}
+.map-toolbar{margin:0 0 6px}
+.route-bar{padding:5px 8px;margin:0 0 6px}
+#routeMode{min-height:38px;padding:6px 10px;font-size:12px}
+#routeOverview{min-height:38px}
+#fieldMap{height:68dvh;min-height:430px;max-height:760px}

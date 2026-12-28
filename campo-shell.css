@@ -149,3 +149,54 @@ body.cnfl-design .back-card{border-radius:14px;box-shadow:0 5px 16px rgba(0,38,7
 body.cnfl-design button:focus-visible,
 body.cnfl-design a:focus-visible{outline:3px solid #FF6A13;outline-offset:2px}
 body.cnfl-design input:not([type=file]){font-size:16px}
+
+/* Etapa D1: cabecera compacta, insignia naranja con ícono blanco y navegación inferior uniforme */
+body.cnfl-module-cortes .app-header,
+body.cnfl-module-demanda .topbar,
+body.cnfl-module-residencial .topbar,
+body.cnfl-module-notificaciones .topbar,
+body.cnfl-module-notificaciones header,
+body.cnfl-module-mapa .topbar,
+body.cnfl-design .topbar{
+  min-height:54px!important;
+  padding:5px 12px!important;
+  border-bottom:3px solid var(--cnfl-shell-orange)!important
+}
+.cnfl-global-menu{
+  width:40px!important;height:40px!important;font-size:20px!important;border-radius:10px!important
+}
+.topbar .cnfl-global-menu.cnfl-menu-in-header,
+.app-header .cnfl-global-menu.cnfl-menu-in-header{
+  flex:0 0 40px!important
+}
+body.cnfl-module-notificaciones header .cnfl-menu-in-header{top:7px!important}
+body.cnfl-module-notificaciones header>b,
+body.cnfl-module-notificaciones header>.sub{margin-left:48px}
+body.cnfl-module-notificaciones header b{font-size:16px}
+body.cnfl-module-notificaciones header .sub{font-size:10px}
+body.cnfl-module-cortes .brand-icon,
+body.cnfl-module-demanda .brand-mark,
+body.cnfl-module-residencial .brand-mark,
+body.cnfl-design .brand-mark{
+  width:32px!important;height:32px!important;border-radius:8px!important;
+  background:var(--cnfl-shell-orange)!important;color:#fff!important;
+  font-size:16px!important;display:grid!important;place-items:center!important;flex:none!important
+}
+body.cnfl-module-cortes .brand-text h1,
+body.cnfl-module-demanda .brand-name,
+body.cnfl-module-residencial .brand-name{
+  font-size:17px!important;line-height:1.05!important
+}
+body.cnfl-module-cortes .brand-text p,
+body.cnfl-module-demanda .brand-sub,
+body.cnfl-module-residencial .brand-sub{
+  font-size:9.5px!important;margin-top:2px!important;letter-spacing:.08em!important
+}
+body.cnfl-module-cortes .bottom-nav,
+body.cnfl-module-demanda .bottom-nav,
+body.cnfl-module-residencial .bottom-nav{
+  background:var(--cnfl-shell-navy)!important;
+  border-top:3px solid var(--cnfl-shell-orange)!important;
+  padding-top:4px;
+  padding-bottom:max(8px,env(safe-area-inset-bottom))
+}

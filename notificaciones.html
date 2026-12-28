@@ -25,25 +25,31 @@ button:disabled{opacity:.55;cursor:wait}.waze{background:#22b8f0;color:#06273a}.
 select{width:100%;padding:12px;border:1px solid #cbd3dc;border-radius:8px;background:#fff;font-size:16px}
 .row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #edf0f3}.row:last-child{border-bottom:0}.row .n{width:34px;color:var(--muted);font-size:13px}.row .l{flex:1;font-weight:700}
 .badge{font-size:11px;padding:4px 7px;border-radius:999px;background:#eef2f6}.badge.ok{background:#e2f4e8;color:#0b5d2a}.current{outline:2px solid var(--orange);border-radius:6px}
+.panel[hidden]{display:none!important}
+.top-strip{padding:10px 12px}
+.top-strip-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stats-inline{font-size:13px;color:#334E68;font-weight:700}
+.stats-inline b{color:var(--navy);font-weight:900}
+.btn-map-compact{width:auto;min-height:38px;padding:8px 12px;font-size:12px}
+.opt-details{margin-top:4px;font-size:12px;color:#334E68}
+.opt-details summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}
 .notice{font-size:12px;color:var(--muted);margin-top:10px}
 </style>
   <link rel="stylesheet" href="journey.css?v=20261125-etapa2a">
-  <link rel="stylesheet" href="campo-shell.css?v=20261125-etapa2a" />
+  <link rel="stylesheet" href="campo-shell.css?v=20261228-d1" />
   <script src="data-store.js?v=20261125-etapa2a"></script>
 </head>
 <body>
   <button id="cnflGlobalMenu" class="cnfl-global-menu" type="button" aria-label="Abrir tipo de trabajo"><span aria-hidden="true">☰</span></button>
 <header><b>CNFL CAMPO · NOTIFICACIONES</b><div class="sub">Paradas por localización · sin campos de corte ni lectura</div></header>
 <main>
-<div class="panel">
-  <div class="stats">
-    <div class="stat"><b id="pendingCount">16</b><span class="label">PENDIENTES</span></div>
-    <div class="stat"><b id="doneCount">0</b><span class="label">GESTIONADAS</span></div>
-    <div class="stat"><b id="currentNum">1</b><span class="label">ACTUAL</span></div>
+<div class="panel top-strip">
+  <div class="top-strip-row">
+    <div class="stats-inline"><span><b id="pendingCount">16</b> pendientes</span> · <span><b id="doneCount">0</b> gestionadas</span><b id="currentNum" hidden>1</b></div>
+    <button class="maps btn-map-compact" type="button" onclick="cnflOpenSharedMap('notificaciones')">MAPA</button>
   </div>
-  <button class="maps" style="width:100%" onclick="cnflOpenSharedMap('notificaciones')">ARMAR EN EL MAPA</button>
-  <div id="routeStatus" class="routeStatus">Elegí el orden de las paradas en el mapa.</div>
-  <details><summary>Orden automático opcional</summary><button id="optBtn" class="optimize" onclick="optimizeFromHere()">ORDENAR DESDE MI UBICACIÓN</button></details>
+  <div id="routeStatus" class="routeStatus" style="font-size:11px;margin-top:4px">Elegí el orden de las paradas en el mapa.</div>
+  <details class="opt-details"><summary>Orden automático por GPS</summary><button id="optBtn" class="optimize" onclick="optimizeFromHere()">ORDENAR DESDE MI UBICACIÓN</button></details>
 </div>
 
 <div class="card">
@@ -58,10 +64,9 @@ select{width:100%;padding:12px;border:1px solid #cbd3dc;border-radius:8px;backgr
     <button class="secondary" onclick="prevStop()">ANTERIOR</button>
     <button class="next" onclick="nextStop()">SIGUIENTE</button>
   </div>
-  <div class="notice">El avance y el orden de la ruta quedan guardados en este navegador.</div>
 </div>
 
-<div class="panel">
+<div class="panel" hidden>
   <div class="label" style="margin-bottom:8px">ELEGIR PARADA / CAMBIAR PUNTO DE INICIO</div>
   <select id="jump" onchange="jumpTo(this.value)"></select>
 </div>
@@ -168,8 +173,8 @@ function render(){
     rs.textContent="Control actual "+ctl+". La app termina este control antes de pasar al siguiente.";
   }
 
-  const jump=document.getElementById("jump");jump.innerHTML="";
-  stops.forEach((s,idx)=>{const o=document.createElement("option");o.value=idx;o.textContent=(idx+1).toString().padStart(2,"0")+" · "+s[0]+(state.done[s[0]]?" · GESTIONADA":"");if(idx===i)o.selected=true;jump.appendChild(o)});
+  const jump=document.getElementById("jump");
+  if(jump){jump.innerHTML="";stops.forEach((s,idx)=>{const o=document.createElement("option");o.value=idx;o.textContent=(idx+1).toString().padStart(2,"0")+" · "+s[0]+(state.done[s[0]]?" · GESTIONADA":"");if(idx===i)o.selected=true;jump.appendChild(o)});}
   const list=document.getElementById("list");list.innerHTML="";
   stops.forEach((s,idx)=>{const r=document.createElement("div");r.className="row"+(idx===i?" current":"");r.onclick=()=>{state.index=idx;save();render();scrollTo({top:0,behavior:"smooth"})};r.innerHTML='<div class="n">'+String(idx+1).padStart(2,"0")+'</div><div class="l">'+s[0]+'</div><div class="badge '+(state.done[s[0]]?"ok":"")+'">'+(state.done[s[0]]?"GESTIONADA":"PENDIENTE")+'</div>';list.appendChild(r)});
   save();
@@ -383,7 +388,7 @@ initializeNotificationView();
   <script src="operational-stats.js?v=20261123-m10-capa2"></script>
   <script src="operational-events.js?v=20261123-m10-capa2"></script>
   <script src="operational-timer.js?v=20261124-m10-capa4"></script>
-  <script src="operational-timer-ui.js?v=20261124-m10-etapa1"></script>
+  <script src="operational-timer-ui.js?v=20261228-d1"></script>
   <script src="nav-links.js?v=20261125-etapa2b"></script>
   <script src="campo-shell.js?v=20261125-etapa2a"></script>
 </body>

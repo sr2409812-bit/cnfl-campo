@@ -18,22 +18,27 @@
   const NAMES={cortes:'Cortes',demanda:'Lectura de demanda',residencial:'Lectura residencial',notificaciones:'Notificaciones'};
 
   const css=`
-.cnfl-timer{background:#fff;border:1px solid #D9E0E7;border-left:5px solid #FF6A13;border-radius:12px;padding:12px 14px;margin:10px 0 12px;color:#172033;font-family:inherit}
-.cnfl-timer h2{font-size:13px;letter-spacing:.08em;margin:0 0 6px;color:#00264D;font-weight:900;text-transform:uppercase}
-.cnfl-timer .tm-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.cnfl-timer .tm-big{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:#00264D}
-.cnfl-timer .tm-label{font-size:13px;color:#5A6678;font-weight:700}
-.cnfl-timer .tm-row{font-size:13px;color:#172033;margin-top:4px;font-variant-numeric:tabular-nums}
-.cnfl-timer .tm-note{font-size:13px;color:#5A6678;margin:6px 0 0;line-height:1.4}
-.cnfl-timer .tm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.cnfl-timer button{min-height:48px;border-radius:10px;border:1px solid #0033A0;background:#0033A0;color:#fff;font-weight:900;padding:0 14px;font-size:14px}
+.cnfl-timer{background:#fff;border:1px solid #D9E0E7;border-left:4px solid #FF6A13;border-radius:10px;padding:8px 12px;margin:6px 0 10px;color:#172033;font-family:inherit}
+.cnfl-timer[data-mode="off"]{background:#EEF3F8;border:1px solid #D5DEE8;border-left:3px solid #94A3B8;padding:2px 10px;margin:4px 0 8px}
+.cnfl-timer .tm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cnfl-timer h2{font-size:12px;letter-spacing:.08em;margin:0;color:#00264D;font-weight:900;text-transform:uppercase}
+.cnfl-timer .tm-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cnfl-timer .tm-big{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:#00264D}
+.cnfl-timer .tm-label{font-size:12px;color:#5A6678;font-weight:700}
+.cnfl-timer .tm-row{font-size:12px;color:#172033;margin-top:3px;font-variant-numeric:tabular-nums}
+.cnfl-timer .tm-note{font-size:12px;color:#5A6678;margin:4px 0 0;line-height:1.35}
+.cnfl-timer .tm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cnfl-timer button{min-height:40px;border-radius:8px;border:1px solid #0033A0;background:#0033A0;color:#fff;font-weight:900;padding:0 12px;font-size:13px}
 .cnfl-timer button.tm-secondary{background:#fff;color:#0033A0}
+.cnfl-timer .tm-pause{margin-left:auto;min-height:38px;padding:0 12px;font-size:12px}
 .cnfl-timer button:focus-visible,.cnfl-timer input:focus-visible{outline:3px solid #FF6A13;outline-offset:2px}
-.cnfl-timer .tm-switch{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;min-height:48px}
-.cnfl-timer .tm-switch input{width:26px;height:26px;accent-color:#FF6A13}
-.cnfl-timer .tm-badge{display:inline-block;background:#FFF1E8;color:#B54A08;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900}
-.cnfl-timer.compact{padding:10px 12px}
-.cnfl-timer.compact .tm-big{font-size:24px}
+.cnfl-timer .tm-switch{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;min-height:36px;cursor:pointer}
+.cnfl-timer[data-mode="off"] .tm-switch{width:100%;color:#334E68;font-weight:700}
+.cnfl-timer .tm-off-state{margin-left:auto;font-size:11px;font-weight:700;color:#62758A}
+.cnfl-timer .tm-switch input{width:20px;height:20px;accent-color:#FF6A13;margin:0}
+.cnfl-timer .tm-badge{display:inline-block;background:#FFF1E8;color:#B54A08;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
+.cnfl-timer.compact{padding:6px 10px}
+.cnfl-timer.compact .tm-big{font-size:22px}
 .cnfl-timer [hidden]{display:none!important}`;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
@@ -68,20 +73,19 @@
   function build(mode){
     card.replaceChildren();refs={};
     card.dataset.mode=mode;
-    card.append(el('h2',null,'Cronómetro de jornada'));
-    {
-      const label=el('label','tm-switch');
-      const input=el('input');input.type='checkbox';input.id='cnflMeasureSwitch';
-      input.onchange=()=>toggle(input.checked,input);
-      label.append(input,document.createTextNode('Medir tiempos'));
-      card.append(label);refs.input=input;
-    }
+    const label=el('label','tm-switch');
+    const input=el('input');input.type='checkbox';input.id='cnflMeasureSwitch';
+    input.onchange=()=>toggle(input.checked,input);
+    label.append(input,document.createTextNode('Medir tiempos'));
+    refs.input=input;
     if(mode==='off'){
-      card.append(el('p','tm-note',isMap
-        ?'Apagado. Al encenderlo, el cronómetro arranca con tu jornada al abrir el mapa y mide cuánto tardás por orden. Se guarda solo en este teléfono, sin GPS ni datos de clientes.'
-        :'Apagado: no se anota nada y no habrá estadísticas. Encendelo para medir cuánto tardás por orden (solo en este teléfono, sin GPS).'));
+      label.append(el('span','tm-off-state','Apagado'));
+      card.append(label);
       return;
     }
+    const head=el('div','tm-head');
+    head.append(el('h2',null,'Cronómetro'),label);
+    card.append(head);
     if(mode==='nojourney'){
       card.append(el('p','tm-note','No hay una jornada activa. Iniciala desde «Mi jornada» y volvé al mapa para arrancar el cronómetro.'));
       return;
@@ -96,15 +100,13 @@
     }
     const main=el('div','tm-main');
     refs.big=el('span','tm-big','');refs.badge=el('span','tm-badge','EN PAUSA');
-    main.append(refs.big,el('span','tm-label','orden actual'),refs.badge);
+    refs.pause=el('button','tm-pause','');refs.pause.type='button';
+    refs.pause.onclick=()=>{T.setPaused(localStorage,!refs.paused);refresh();};
+    main.append(refs.big,el('span','tm-label','orden actual'),refs.badge,refs.pause);
     card.append(main);
     refs.row1=el('div','tm-row','');card.append(refs.row1);
     refs.row2=el('div','tm-row','');card.append(refs.row2);
     refs.warn=el('p','tm-note','El reloj del teléfono cambió: los tiempos no son confiables.');card.append(refs.warn);
-    const actions=el('div','tm-actions');
-    refs.pause=el('button',null,'');refs.pause.type='button';
-    refs.pause.onclick=()=>{T.setPaused(localStorage,!refs.paused);refresh();};
-    actions.append(refs.pause);card.append(actions);
     if(isMap)card.append(el('p','tm-note','Cada orden se cuenta desde la anterior hasta que la finalizás: incluye traslado y atención. Las pausas no cuentan.'));
   }
 
@@ -124,7 +126,7 @@
     }
     refs.warn.hidden=s.quality==='observed';
     const label=s.paused?'REANUDAR':'PAUSAR';
-    if(refs.pause.textContent!==label){refs.pause.textContent=label;refs.pause.className=s.paused?'':'tm-secondary';}
+    if(refs.pause.textContent!==label){refs.pause.textContent=label;refs.pause.className=s.paused?'tm-pause':'tm-pause tm-secondary';}
   }
 
   function render(){
