@@ -4,8 +4,6 @@
    Diseño de Alta Legibilidad y Contraste para Luz Solar
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -1427,3 +1425,29 @@ button.upload-dropzone:focus-visible{outline:3px solid #FF6A13;outline-offset:2p
 .route-options .btn-reorder{width:100%;min-height:44px;border-radius:9px}
 .route-summary-banner.manual-active .route-options{display:none}
 @media(max-width:390px){.cuts-pdf-review-actions{grid-template-columns:1fr}.load-current strong{font-size:17px}}
+
+/* Etapa D1: alto contraste en tema claro para etiquetas, chips técnicos y acciones de peligro */
+.pill-corta,.pill-averia{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.pill-recon{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.pill-insp{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.pill-fraude{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.pill-mantenimiento{background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6}
+.tech-tag{background:#F1F5F9;border:1px solid #CBD5E1;color:#1E293B;font-size:11px;padding:5px 8px;border-radius:6px}
+.tech-tag:hover,.tech-tag:focus-visible{background:#E2E8F0;color:#00264D;border-color:#0033A0}
+.tech-tag:active{background:#0033A0;color:#fff}
+.tech-tag.tech-tag-gis{background:#EFF6FF;border-color:#93C5FD;color:#1E40AF}
+.btn-danger,.btn-clean-header{background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B}
+
+/* Etapa D2: Cortes directo — ocultar bloques repetidos y compactar tarjetas */
+.quick-stats-bar[hidden],.route-summary-banner[hidden]{display:none!important}
+.order-card-compact{padding:0;border-top-width:3px;box-shadow:0 2px 8px rgba(0,38,77,.05);margin-bottom:7px}
+.order-compact-btn{width:100%;min-height:54px;padding:8px 11px;border:0;background:transparent;color:var(--cnfl-blue-header);display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;font-family:inherit}
+.order-compact-btn:focus-visible,.order-collapse-btn:focus-visible{outline:3px solid #FF6A13;outline-offset:-2px}
+.compact-main{flex:1;min-width:0}
+.compact-main strong{display:block;font-size:13.5px;font-weight:800;color:var(--cnfl-blue-header);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact-main small{display:block;font-size:11px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact-state{font-size:10px;font-weight:800;padding:3px 6px;border-radius:6px;background:#EDF4FB;color:#0033A0;white-space:nowrap}
+.order-card.done .compact-state{background:#ECFDF5;color:#065F46}
+.compact-chevron{color:var(--text-muted);font-size:12px;flex:none}
+.order-collapse-btn{margin-left:auto;min-height:30px;padding:3px 8px;border:1px solid #C5D1DE;border-radius:6px;background:#F8FAFC;color:#334E68;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.order-top-row .gps-verified-tag{margin-left:0}

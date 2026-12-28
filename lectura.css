@@ -829,3 +829,17 @@ button,a{-webkit-tap-highlight-color:transparent}
   font-size:14px;
   font-weight:900;
 }
+
+/* Etapa D3: encabezado fino de 1 línea y medidor actual arriba sin scroll */
+.route-toolbar[hidden]{display:none!important}
+.route-head{padding:7px 12px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px}
+.route-head .eyebrow,#activeRouteSubtitle,#activeRouteDate{display:none!important}
+.route-head .route-title-row{min-width:0}
+.route-head h1{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-head .stats-grid{display:flex;gap:8px;margin:0;border:0}
+.route-head .stats-grid>div{padding:0;border:0;display:inline-flex;align-items:baseline;gap:3px}
+.route-head .stats-grid strong{font-size:13.5px}
+.route-head .stats-grid span{margin:0;font-size:8.5px}
+.route-head .progress-track{grid-column:1/-1;height:4px;margin-top:2px;border-radius:999px}
+.view{padding:10px 12px 14px}
+#view-route .route-helpers{margin-top:10px;margin-bottom:0}

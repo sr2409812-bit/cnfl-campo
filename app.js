@@ -9,6 +9,8 @@ let activeFilter = 'pending'; // Por defecto se muestran SOLO las PENDIENTES
 let searchQuery = '';
 let geoCache = {};
 const expandedFields = {};
+let activeOpenCardId = null;
+let firstCardCollapsed = false;
 const CNFL_PDF_PARSER_VERSION = 6;
 let cnflPdfBatchStale = false;
 function cnflManualPlan(){
@@ -213,7 +215,7 @@ function renderOrderHistory(query = '') {
         </div>
         <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">NIS: ${cnflEscapeHtml(o.nis || 'N/D')}</div>
         ${o.observaciones ? `<div style="margin-top:7px;padding:7px;background:var(--bg-input);border-radius:4px;font-size:11px">Obs: ${cnflEscapeHtml(o.observaciones)}</div>` : ''}
-        ${hasGps ? `<div style="margin-top:7px;font-size:10px;color:#86EFAC"><i class="fa-solid fa-location-dot"></i> GPS en memoria${gpsSource ? ' · ' + cnflEscapeHtml(gpsSource) : ''}${gpsDate ? ' · ' + gpsDate : ''}</div>` : ''}
+        ${hasGps ? `<div style="margin-top:7px;font-size:10px;color:#168A5B;font-weight:700"><i class="fa-solid fa-location-dot"></i> GPS en memoria${gpsSource ? ' · ' + cnflEscapeHtml(gpsSource) : ''}${gpsDate ? ' · ' + gpsDate : ''}</div>` : ''}
       </div>`;
   }).join('');
 }
@@ -542,6 +544,11 @@ function renderOrders() {
     return;
   }
 
+  if (activeOpenCardId !== null && !list.some(o => String(o.id || o.orden) === activeOpenCardId)) {
+    activeOpenCardId = null;
+    firstCardCollapsed = false;
+  }
+
   container.innerHTML = list.map((ord, idx) => {
     const cardId = ord.id || ord.orden;
     const isDone = ord.status === 'cortado' || ord.status === 'avisado' || ord.status === 'reconectado' || ord.status === 'pago' || ord.status === 'ya_cortado';
@@ -590,19 +597,45 @@ function renderOrders() {
 
     const isExpanded = !!expandedFields[cardId];
     const hasFieldData = !!(ord.lectura || ord.sello_instalado || ord.sello_retirado || ord.observaciones);
+    const stopNum = manualPlan.chosen ? manualPositions.get(ord) : idx + 1;
+    const cardKey = String(cardId ?? '');
+    const safeCardId = cnflEscapeHtml(cardKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+    const isCardOpen = activeOpenCardId !== null ? cardKey === activeOpenCardId : (idx === 0 && !firstCardCollapsed);
+
+    if (!isCardOpen) {
+      const clientOrLoc = cnflPdfBatchStale
+        ? ('Loc ' + cnflEscapeHtml(ord.localizacion || 'N/D'))
+        : cnflEscapeHtml(ord.cliente || ord.client || ('Loc ' + (ord.localizacion || 'N/D')));
+      const rightBadge = ord.status !== 'pending'
+        ? `<span class="compact-state">${cnflEscapeHtml(getStatusLabel(ord.status))}</span>`
+        : (!cnflPdfBatchStale && ord.monto ? `<span class="monto-val">₡${cnflFormatAmount(ord.monto)}</span>` : '');
+      return `
+        <div class="order-card order-card-compact ${isDone ? 'done' : ''} ${isFailed ? 'failed' : ''}" data-card-id="${cnflEscapeHtml(cardKey)}">
+          <button type="button" class="order-compact-btn" onclick="toggleOrderCard('${safeCardId}', false)">
+            <span class="stop-badge">#${stopNum}</span>
+            <span class="compact-main">
+              <strong>${clientOrLoc}</strong>
+              <small>Loc ${cnflEscapeHtml(ord.localizacion || 'N/D')} · Med ${cnflEscapeHtml(ord.medidor || ord.meter || 'N/D')}${hasGps ? ' · GPS' : ''}</small>
+            </span>
+            ${rightBadge}
+            <i class="fa-solid fa-chevron-down compact-chevron" aria-hidden="true"></i>
+          </button>
+        </div>`;
+    }
 
     return `
-      <div class="order-card ${isDone ? 'done' : ''} ${isFailed ? 'failed' : ''}">
+      <div class="order-card ${isDone ? 'done' : ''} ${isFailed ? 'failed' : ''}" data-card-id="${cnflEscapeHtml(cardKey)}">
         
         <!-- Fila Superior: Parada, Tipo de Operación y Coordenada -->
         <div class="order-top-row">
-          <span class="stop-badge">PARADA #${manualPlan.chosen?manualPositions.get(ord):idx+1}</span>
+          <span class="stop-badge">PARADA #${stopNum}</span>
           <span class="type-pill ${typeClass}">${typeName}</span>
           ${typeof cnflGpsBadgeHtml === 'function'
             ? cnflGpsBadgeHtml(ord)
             : (hasGps
                 ? '<span class="gps-verified-tag"><i class="fa-solid fa-location-dot"></i> GPS DISPONIBLE</span>'
                 : '<span style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono)">SIN GPS</span>')}
+          ${list.length > 1 ? `<button type="button" class="order-collapse-btn" onclick="toggleOrderCard('${safeCardId}', true)" aria-label="Plegar orden">Plegar <i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>` : ''}
         </div>
 
         <!-- Cliente y Monto -->
@@ -665,7 +698,7 @@ function renderOrders() {
           <i class="fa-solid fa-camera" aria-hidden="true"></i> Mostrar al cliente
         </button>
 
-        <details class="order-status-details">
+        <details class="order-status-details" ${ord.status === 'pending' ? 'open' : ''}>
           <summary><span>2 · REGISTRAR RESULTADO</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
           <div class="status-details-body">
           <div class="execution-actions-grid">
@@ -728,8 +761,6 @@ function renderOrders() {
               <button type="button" class="tech-tag" onclick="appendQuickObs('${cardId}', 'Abonado no permite corte')">No permite corte</button>
               <button type="button" class="tech-tag" onclick="appendQuickObs('${cardId}', 'Display ilegible/apagado')">Display dañado</button>
               <button type="button" class="tech-tag" onclick="appendQuickObs('${cardId}', 'Sello violentado')">Sello violentado</button>
-              <button type="button" class="tech-tag" style="border-color:var(--cnfl-cyan);color:#7DD3FC" onclick="appendQuickObs('${cardId}', 'Retroalimentación GIS: Poste reubicado')">GIS: Poste reubicado</button>
-              <button type="button" class="tech-tag" style="border-color:var(--cnfl-cyan);color:#7DD3FC" onclick="appendQuickObs('${cardId}', 'Retroalimentación GIS: Coordenada corregida en sitio')">GIS: Coord. en sitio</button>
             </div>
           </div>
         </div>
@@ -740,7 +771,7 @@ function renderOrders() {
         <!-- Opción para reabrir si se consulta desde la pestaña Gestionadas -->
         ${ord.status !== 'pending' ? `
           <div class="done-reopen-row">
-            <span style="color:#86EFAC;font-weight:700;font-family:var(--font-mono)">ESTADO: ${getStatusLabel(ord.status)}</span>
+            <span style="color:#168A5B;font-weight:700;font-family:var(--font-mono)">ESTADO: ${getStatusLabel(ord.status)}</span>
             <button class="btn-reopen" onclick="setOrderStatus('${cardId}', 'pending')">Devolver a Pendiente</button>
           </div>
         ` : ''}
@@ -752,6 +783,18 @@ function renderOrders() {
 // =========================================================
 // GESTIÓN DE REGISTRO TÉCNICO EN TIEMPO REAL
 // =========================================================
+
+function toggleOrderCard(cardId, isCurrentlyOpen) {
+  const key = String(cardId ?? '');
+  if (isCurrentlyOpen) {
+    activeOpenCardId = null;
+    firstCardCollapsed = true;
+  } else {
+    activeOpenCardId = key;
+    firstCardCollapsed = false;
+  }
+  renderOrders();
+}
 
 function toggleFieldData(cardId) {
   expandedFields[cardId] = !expandedFields[cardId];
@@ -853,6 +896,8 @@ function setOrderStatus(id, newStatus) {
 
 function setRouteFilter(filterType, btn) {
   activeFilter = filterType;
+  activeOpenCardId = null;
+  firstCardCollapsed = false;
   document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderOrders();
@@ -896,6 +941,8 @@ function updateStats() {
 
 function handleSearch(val) {
   searchQuery = (val || '').trim();
+  activeOpenCardId = null;
+  firstCardCollapsed = false;
   renderOrders();
 }
 

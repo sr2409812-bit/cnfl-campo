@@ -5,16 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CNFL — Terminal de Operaciones en Campo</title>
-  <link rel="stylesheet" href="style.css?v=20261030-simple1" />
+  <link rel="stylesheet" href="style.css?v=20261228-d2" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <meta name="theme-color" content="#001D40" />
+  <meta name="theme-color" content="#00264D" />
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CNFL Campo" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="journey.css?v=20261125-etapa2a">
-  <link rel="stylesheet" href="campo-shell.css?v=20261125-etapa2a" />
+  <link rel="stylesheet" href="campo-shell.css?v=20261228-d1" />
   <script src="data-store.js?v=20261125-etapa2a"></script>
 </head>
 <body>
@@ -36,14 +36,14 @@
 
   <main class="main-container">
     <section id="tab-ruta" class="tab-view active">
-      <div class="quick-stats-bar">
-        <div class="stat-pill"><span class="stat-val" id="statPending" style="color:var(--cnfl-cyan)">0</span><span class="stat-lbl">Pendientes</span></div>
-        <div class="stat-pill"><span class="stat-val" id="statDone" style="color:#86EFAC">0</span><span class="stat-lbl">Listas</span></div>
-        <div class="stat-pill"><span class="stat-val" id="statFailed" style="color:#94A3B8">0</span><span class="stat-lbl">No Acceso</span></div>
-        <div class="stat-pill"><span class="stat-val" id="statTotal" style="color:#fff">0</span><span class="stat-lbl">Asignadas</span></div>
+      <div class="quick-stats-bar" hidden>
+        <div class="stat-pill"><span class="stat-val" id="statPending">0</span><span class="stat-lbl">Pendientes</span></div>
+        <div class="stat-pill"><span class="stat-val" id="statDone">0</span><span class="stat-lbl">Listas</span></div>
+        <div class="stat-pill"><span class="stat-val" id="statFailed">0</span><span class="stat-lbl">No Acceso</span></div>
+        <div class="stat-pill"><span class="stat-val" id="statTotal">0</span><span class="stat-lbl">Asignadas</span></div>
       </div>
 
-      <div class="route-summary-banner" id="routeSummaryBanner">
+      <div class="route-summary-banner" id="routeSummaryBanner" hidden>
         <div>
           <div class="route-info-title" id="routeStatusTitle">ORDEN DE VISITA</div>
           <div class="route-info-sub" id="routeDistanceSubtitle">Podés ordenar las paradas desde el mapa.</div>
@@ -89,8 +89,8 @@
         <p class="panel-desc">CNFL Campo reutiliza las coordenadas que ya conoce y te pide consultar únicamente las Localizaciones nuevas.</p>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">
           <div class="meta-chip"><span>TOTAL</span><strong id="tgTotalCount">0</strong></div>
-          <div class="meta-chip"><span>EN MEMORIA</span><strong id="tgMemoryCount" style="color:#86EFAC">0</strong></div>
-          <div class="meta-chip"><span>POR CONSULTAR</span><strong id="tgMissingCount" style="color:#FDE047">0</strong></div>
+          <div class="meta-chip"><span>EN MEMORIA</span><strong id="tgMemoryCount">0</strong></div>
+          <div class="meta-chip"><span>POR CONSULTAR</span><strong id="tgMissingCount">0</strong></div>
         </div>
         <textarea class="input-box" id="telegramCommandsPreview" rows="5" readonly placeholder="Carga primero el PDF."></textarea>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
@@ -181,7 +181,7 @@
   <script src="cuts-manual-order.js?v=20261028-map-bridge1"></script>
   <script src="order-share.js?v=20261030-simple1"></script>
   <script src="cuts-liquidation.js?v=20261028-close1"></script>
-  <script src="app.js?v=20261125-etapa2a"></script>
+  <script src="app.js?v=20261228-d2"></script>
   <script src="telegram-fix.js?v=20261001-1"></script>
   <script src="route-optimizer.js?v=20261019-6"></script>
   <script src="journey.js?v=20261125-etapa2a"></script>
@@ -189,7 +189,7 @@
   <script src="operational-stats.js?v=20261123-m10-capa2"></script>
   <script src="operational-events.js?v=20261123-m10-capa2"></script>
   <script src="operational-timer.js?v=20261124-m10-capa4"></script>
-  <script src="operational-timer-ui.js?v=20261124-m10-etapa1"></script>
+  <script src="operational-timer-ui.js?v=20261228-d1"></script>
   <script src="nav-links.js?v=20261125-etapa2b"></script>
   <script src="campo-shell.js?v=20261125-etapa2a"></script>
 </body>
