@@ -411,6 +411,36 @@
     copyReadingSummary();
   };
 
+  window.shareReadingPdf = async function () {
+    if (!Array.isArray(readingOrders) || !readingOrders.length) {
+      showReadingToast('Todavía no hay paradas cargadas para generar el PDF.');
+      return;
+    }
+    if (!window.CNFLReportPdf || typeof window.CNFLReportPdf.buildReadingPdf !== 'function') {
+      showReadingToast('No se cargó el generador de PDF. Recargá la app.');
+      return;
+    }
+    try {
+      const stats = getReadingStats();
+      const bytes = window.CNFLReportPdf.buildReadingPdf({
+        mode: READING_MODE,
+        routeInfo: readingRouteInfo,
+        orders: readingOrders
+      });
+      const filename = window.CNFLReportPdf.safeFilename('reporte-' + READING_MODE, readingRouteInfo?.name || '');
+      const result = await window.CNFLReportPdf.shareOrDownloadPdf({
+        bytes,
+        filename,
+        title: READING_MODE === 'residencial' ? 'Control de Lectura Residencial · CNFL' : 'Control de Lectura de Demanda · CNFL',
+        text: `${readingRouteInfo?.name || 'Lectura'}: ${stats.read} visitados, ${stats.pending} pendientes.`
+      });
+      if (result.method === 'share') showReadingToast('Reporte PDF listo para compartir.');
+      else if (result.method === 'download') showReadingToast(`PDF descargado: ${filename}`);
+    } catch (_) {
+      showReadingToast('No se pudo generar el PDF.');
+    }
+  };
+
   resetReadingDay = function () {
     if (!confirm('¿Reiniciar esta jornada de lectura? La memoria GPS NO se borra.')) return;
 

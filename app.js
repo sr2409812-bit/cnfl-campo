@@ -2128,6 +2128,32 @@ async function shareWhatsAppLiquidation() {
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(report)}`, '_blank');
 }
 
+async function shareLiquidationPdf() {
+  const report = window.CNFLCutsLiquidation.snapshot(workOrders);
+  if (!report.managed) {
+    showToast('Todavía no hay gestiones para generar el PDF.');
+    return;
+  }
+  if (!window.CNFLReportPdf || typeof window.CNFLReportPdf.buildCutsPdf !== 'function') {
+    showToast('No se cargó el generador de PDF. Recargá la app.');
+    return;
+  }
+  try {
+    const bytes = window.CNFLReportPdf.buildCutsPdf({ report });
+    const filename = window.CNFLReportPdf.safeFilename('cierre-cortes', '');
+    const result = await window.CNFLReportPdf.shareOrDownloadPdf({
+      bytes,
+      filename,
+      title: 'Cierre de jornada · Cortes CNFL',
+      text: `Cierre de cortes: ${report.managed} gestionadas, ${report.pending} pendientes.`
+    });
+    if (result.method === 'share') showToast('Reporte PDF listo para compartir.');
+    else if (result.method === 'download') showToast(`PDF descargado: ${filename}`);
+  } catch (_) {
+    showToast('No se pudo generar el PDF.');
+  }
+}
+
 function closePaymentShare(){
   document.getElementById('paymentShareOverlay').hidden=true;
   document.body.classList.remove('payment-share-open');
