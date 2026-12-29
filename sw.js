@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cnfl-campo-v82';
+const CACHE_NAME = 'cnfl-campo-v83';
 
 const CORE_ASSETS = [
   './',

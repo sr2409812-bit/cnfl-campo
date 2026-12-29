@@ -32,6 +32,7 @@ function setup({type='cortes',numbered=false,cluster=false,routeMode=false}={}){
     key:o=>o.type+':'+o.loc,
     renderSelection(){ctx.selectedPanel.hidden=!(ctx.selectedKey||ctx.clusterKeys)},
     addManual(o){ctx.manualKeys.push(ctx.key(o));ctx.render()},
+    toggleManualStop(o){const k=ctx.key(o),i=ctx.manualKeys.indexOf(k);if(i>=0){ctx.manualKeys.splice(i,1);ctx.render();}else{ctx.addManual(o);}},
     window:{CNFLMapClusters:{group:()=>cluster?[rows]:rows.map(o=>[o])}}};
   ctx.routeKeys=()=>ctx.manualKeys;
   vm.createContext(ctx);
@@ -63,10 +64,14 @@ test('un grupo mantiene abierta la lista de órdenes cercanas',()=>{
   assert.equal(ctx.clusterKeys.length,2);
   assert.equal(ctx.selectedPanel.hidden,false);
 });
-test('armar ruta agrega una vez y mantiene la ficha tras redibujar los puntos',()=>{
-  const {ctx,markers,tap}=setup({routeMode:true});tap(markers[0]);
+test('armar ruta agrega y quita en 1 toque sin abrir la ficha sobre el mapa',()=>{
+  const {ctx,markers,tap}=setup({routeMode:true});
+  tap(markers[0]);
   assert.deepEqual(ctx.manualKeys,['cortes:test-1']);
-  assert.equal(ctx.selectedPanel.hidden,false);
+  assert.equal(ctx.selectedPanel.hidden,true);
+  tap(markers[0]);
+  assert.deepEqual(ctx.manualKeys,[]);
+  assert.equal(ctx.selectedPanel.hidden,true);
 });
 
 test('agregar desde un grupo largo conserva el desplazamiento y todas las opciones',()=>{
@@ -78,6 +83,7 @@ test('agregar desde un grupo largo conserva el desplazamiento y todas las opcion
     visibleRows:()=>rows,key:o=>o.loc,routeKeys:()=>ctx.saved,
     saved:[],focusJob(){throw Error('No debe salir del grupo al agregar');},
     addManual(o){ctx.saved.push(o.loc);ctx.renderCluster();},
+    toggleManualStop(o){const i=ctx.saved.indexOf(o.loc);if(i>=0){ctx.saved.splice(i,1);ctx.renderCluster();}else{ctx.addManual(o);}},
     document:{getElementById:id=>id==='clusterChoices'?choices:close,createElement:()=>({})}};
   vm.createContext(ctx);
   vm.runInContext(source.slice(source.indexOf('  function renderCluster(){'),source.indexOf('  function renderSelection(){')),ctx);

@@ -216,7 +216,7 @@ test('centro de control: cajón muestra resumen vivo, cierre con confirmación, 
   assert.ok(drawerHtml.includes('id="cnflDrawerQuick"'));
   assert.ok(drawerHtml.includes('id="cnflDrawerTimerSlot"'));
   assert.ok(drawerHtml.includes('id="cnflDrawerHealth"'));
-  assert.ok(drawerHtml.includes('CNFL Campo · v82'));
+  assert.match(drawerHtml, /CNFL Campo · v\d+/);
   assert.ok(drawerHtml.includes('id="cnflDrawerReload"'));
 
   const journeyText = collectText(app.slots.cnflDrawerJourney);
@@ -251,13 +251,15 @@ test('centro de control: el cronómetro del cajón pertenece a operational-timer
   assert.match(read('campo-shell.css'), /body\.cnfl-has-drawer-timer \.cnfl-timer\[data-mode="off"\]\{display:none!important\}/);
 });
 
-test('centro de control: versión v82 sincronizada entre campo-shell.js y sw.js', () => {
-  assert.ok(read('campo-shell.js').includes("const APP_VERSION='v82';"));
-  assert.ok(read('sw.js').includes("const CACHE_NAME = 'cnfl-campo-v82';"));
+test('centro de control: versión >= v82 sincronizada entre campo-shell.js y sw.js', () => {
+  const sm = read('campo-shell.js').match(/const APP_VERSION='v(\d+)';/);
+  const cm = read('sw.js').match(/const CACHE_NAME = 'cnfl-campo-v(\d+)';/);
+  assert.ok(sm && Number(sm[1]) >= 82, 'APP_VERSION debe ser >= v82');
+  assert.ok(cm && Number(cm[1]) === Number(sm[1]), 'CACHE_NAME y APP_VERSION deben coincidir');
   for (const page of ['index.html', 'lectura.html', 'lectura-residencial.html', 'notificaciones.html', 'mapa.html', 'backup.html']) {
-    assert.ok(read(page).includes('campo-shell.css?v=20261229-drawer1'), page + ' campo-shell.css');
+    assert.match(read(page), /campo-shell\.css\?v=20261229-[a-z0-9-]+/, page + ' campo-shell.css');
   }
   for (const page of ['index.html', 'lectura.html', 'lectura-residencial.html', 'notificaciones.html', 'mapa.html']) {
-    assert.ok(read(page).includes('operational-timer-ui.js?v=20261229-drawer1'), page + ' operational-timer-ui.js');
+    assert.match(read(page), /operational-timer-ui\.js\?v=20261229-[a-z0-9-]+/, page + ' operational-timer-ui.js');
   }
 });

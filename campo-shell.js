@@ -1,5 +1,5 @@
 (function(){
-  const APP_VERSION='v82';
+  const APP_VERSION='v83';
   const path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   const moduleName=path==='index.html'?'cortes':path==='lectura.html'?'demanda':path==='lectura-residencial.html'?'residencial':path==='notificaciones.html'?'notificaciones':path==='mapa.html'?'mapa':path==='hoy.html'?'hoy':path==='backup.html'?'respaldo':'';
 
@@ -52,7 +52,6 @@
       '<div class="drawer-brand">'+
         '<div class="drawer-logo"><i class="fa-solid fa-bolt"></i></div>'+
         '<div><div class="drawer-title">CNFL CAMPO</div><div class="drawer-sub">CENTRO DE CONTROL</div></div>'+
-        '<button id="cnflDrawerClose" class="drawer-close-btn" type="button" aria-label="Cerrar menú">×</button>'+
       '</div>'+
       '<div id="cnflDrawerJourney"></div>'+
       '<a href="campo.html?inicio=1" data-module="jornada"><i class="fa-solid fa-calendar-day"></i><span>Mi jornada</span></a>'+
@@ -78,25 +77,49 @@
     document.body.appendChild(scrim);
   }
 
+  function setMenuIcon(open){
+    menu.textContent=open?'✕':'☰';
+    menu.setAttribute('aria-label',open?'Cerrar menú':'Abrir menú');
+    menu.setAttribute('aria-expanded',open?'true':'false');
+    menu.classList?.toggle?.('is-open',open);
+  }
   function openMenu(){
     renderDrawerPanels();
     drawer.classList.add('open');
     scrim.classList.add('show');
-    menu.setAttribute('aria-expanded','true');
+    setMenuIcon(true);
   }
   function closeMenu(){
     drawer.classList.remove('open');
     scrim.classList.remove('show');
-    menu.setAttribute('aria-expanded','false');
+    setMenuIcon(false);
+  }
+  function toggleMenu(){
+    if(drawer.classList.contains('open'))closeMenu();else openMenu();
   }
 
   window.cnflOpenMenu=openMenu;
   window.cnflCloseMenu=closeMenu;
-  menu.onclick=openMenu;
+  window.cnflToggleMenu=toggleMenu;
+  menu.onclick=toggleMenu;
   scrim.onclick=closeMenu;
   drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
-  const closeBtn=document.getElementById('cnflDrawerClose');
-  if(closeBtn)closeBtn.onclick=closeMenu;
+  document.addEventListener?.('keydown',e=>{
+    if(e&&e.key==='Escape'&&drawer.classList.contains('open'))closeMenu();
+  });
+  let touchStartX=null,touchStartY=null;
+  drawer.addEventListener?.('touchstart',e=>{
+    const t=e&&e.touches&&e.touches[0];
+    if(t){touchStartX=t.clientX;touchStartY=t.clientY;}
+  },{passive:true});
+  drawer.addEventListener?.('touchend',e=>{
+    const t=e&&e.changedTouches&&e.changedTouches[0];
+    if(t&&touchStartX!==null&&touchStartY!==null){
+      const dx=t.clientX-touchStartX,dy=t.clientY-touchStartY;
+      if(dx<-50&&Math.abs(dy)<60&&drawer.classList.contains('open'))closeMenu();
+    }
+    touchStartX=null;touchStartY=null;
+  },{passive:true});
   const reloadBtn=document.getElementById('cnflDrawerReload');
   if(reloadBtn){
     reloadBtn.onclick=()=>{
