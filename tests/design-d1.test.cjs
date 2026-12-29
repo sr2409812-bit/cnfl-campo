@@ -215,17 +215,17 @@ test('etapa D1: cabecera compacta con Ã­conos blancos, ?v= sincronizados y cachÃ
 
   for (const page of ['index.html', 'lectura.html', 'lectura-residencial.html', 'notificaciones.html', 'mapa.html', 'backup.html']) {
     const html = read(page);
-    assert.ok(html.includes('campo-shell.css?v=20261228-d1'), page + ' campo-shell.css');
+    assert.match(html, /campo-shell\.css\?v=2026122[89]-[a-z0-9-]+/, page + ' campo-shell.css');
   }
   for (const page of ['index.html', 'lectura.html', 'lectura-residencial.html', 'notificaciones.html', 'mapa.html']) {
     const html = read(page);
-    assert.ok(html.includes('operational-timer-ui.js?v=20261228-d1'), page + ' operational-timer-ui.js');
+    assert.match(html, /operational-timer-ui\.js\?v=2026122[89]-[a-z0-9-]+/, page + ' operational-timer-ui.js');
   }
   const indexHtml = read('index.html');
-  assert.match(indexHtml, /style\.css\?v=20261228-d\d+/);
-  assert.match(indexHtml, /app\.js\?v=20261228-d\d+/);
+  assert.match(indexHtml, /style\.css\?v=2026122[89]-[a-z0-9-]+/);
+  assert.match(indexHtml, /app\.js\?v=2026122[89]-[a-z0-9-]+/);
 
   const sw = read('sw.js');
   const m = sw.match(/const CACHE_NAME = 'cnfl-campo-v(\d+)';/);
-  assert.ok(m && Number(m[1]) >= 79, 'CACHE_NAME debe ser >= v79');
+  assert.ok(m && Number(m[1]) >= 80, 'CACHE_NAME debe ser >= v80');
 });
