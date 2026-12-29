@@ -1451,3 +1451,33 @@ button.upload-dropzone:focus-visible{outline:3px solid #FF6A13;outline-offset:2p
 .compact-chevron{color:var(--text-muted);font-size:12px;flex:none}
 .order-collapse-btn{margin-left:auto;min-height:30px;padding:3px 8px;border:1px solid #C5D1DE;border-radius:6px;background:#F8FAFC;color:#334E68;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .order-top-row .gps-verified-tag{margin-left:0}
+
+/* UI fluida estilo App de Ruta (Uber Driver / Material 3) */
+:root{--bg-main:#F1F5F9;--radius-xs:8px;--radius-sm:12px;--radius-md:18px;--radius-lg:22px}
+.segmented-control{background:#E2E8F0;border:0;border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.seg-btn{border:0;border-radius:11px;color:#475569;font-size:12px;text-transform:none;letter-spacing:0;transition:all .16s ease}
+.seg-btn.active{background:#fff;color:#00264D;box-shadow:0 2px 8px rgba(15,23,42,.10)}
+.search-box-container input{border-radius:14px;border:1px solid transparent;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.05);padding:11px 12px 11px 36px;transition:border-color .16s ease,box-shadow .16s ease}
+.search-box-container input:focus{border-color:#0033A0;box-shadow:0 0 0 4px rgba(0,51,160,.10)}
+.order-card{border:0;border-top:0;border-radius:22px;padding:16px;box-shadow:0 10px 28px rgba(15,23,42,.08);margin-bottom:12px}
+.order-card.done{border:1px solid #BBF7D0;border-top:0}
+.order-card-compact{padding:0;border:1px solid rgba(15,23,42,.06);border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.05);margin-bottom:8px;transition:transform .12s ease}
+.order-card-compact:active{transform:scale(.99)}
+.stop-badge,.type-pill,.monto-val,.circuit-tag,.compact-state,.tech-tag{border-radius:999px}
+.address-line,.meta-chip{border-radius:14px;border:1px solid #E8EEF5;background:#F8FAFC}
+.gps-nav-grid a{border-radius:14px;border:1px solid #DCE5F0;background:#F8FAFC;color:#00264D;transition:transform .12s ease,background .15s ease}
+.payment-share-action{border-radius:12px;background:#F8FAFC;border-color:#DCE5F0;transition:transform .12s ease}
+.order-status-details,.field-form-panel{border-radius:16px;border:1px solid #E2E8F0;background:#F8FAFC}
+.order-status-details .btn-status-act{border-radius:13px;font-weight:800;transition:transform .12s ease,background .15s ease}
+.btn-act-corte{background:#FEF2F2;color:#991B1B;border-color:#FECACA}
+.btn-act-avisado{background:#EFF6FF;color:#1E40AF;border-color:#BFDBFE}
+.btn-act-recon{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
+.btn-act-pago{background:#FFFBEB;color:#92400E;border-color:#FDE68A}
+.btn-act-noacc{background:#F1F5F9;color:#334155;border-color:#CBD5E1}
+.btn-primary{border-radius:14px;background:linear-gradient(135deg,#FF6A13 0%,#EB5700 100%);box-shadow:0 5px 16px rgba(255,106,19,.24);transition:transform .12s ease}
+.btn-primary:active,.gps-nav-grid a:active,.payment-share-action:active,.order-status-details .btn-status-act:active{transform:scale(.97)}
+.card-panel,.closeout-group,.closeout-text-panel,.load-more{border:1px solid rgba(15,23,42,.06);border-radius:20px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.closeout-head{border-radius:22px;background:linear-gradient(135deg,#00264D 0%,#083B70 100%)}
+.closeout-actions button,.closeout-text-panel button,.cuts-pdf-review-actions button,.load-backup-link,.load-more .btn-danger{border-radius:14px}
+.input-box,textarea.input-box,.form-field input,.obs-full-row input{border-radius:12px}
+.toast-msg{border-radius:999px;border:0;padding:10px 18px;box-shadow:0 10px 28px rgba(15,23,42,.25)}

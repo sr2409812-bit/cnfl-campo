@@ -84,3 +84,14 @@ body.cnfl-in-journey .cnfl-global-drawer a[data-module]:not([data-module="jornad
 .cnfl-close-ready strong{font-size:16px;color:#00264d}
 .cnfl-close-ready span{font-size:13px;color:#5a6678}
 .cnfl-close-ready .cnfl-finish-controls{margin-top:8px}
+
+/* UI fluida estilo App de Ruta (Uber Driver / Material 3) */
+body.cnfl-day-home{background:#F1F5F9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.cnfl-day-home header{background:linear-gradient(135deg,#00264D 0%,#07396D 100%);border-bottom:0;box-shadow:0 4px 16px rgba(0,38,77,.14)}
+body.cnfl-day-home .card{border:0;border-radius:20px;box-shadow:0 6px 22px rgba(15,23,42,.07)}
+body.cnfl-day-home .types button{border-radius:14px;border:1px solid #DCE5F0;background:#F8FAFC;min-height:54px;transition:transform .12s ease,background .15s ease}
+body.cnfl-day-home .types button:active{transform:scale(.98);background:#EEF4FF}
+body.cnfl-day-home button.primary{border-radius:14px;border:0;background:linear-gradient(135deg,#FF6A13 0%,#EB5700 100%);box-shadow:0 5px 16px rgba(255,106,19,.24);transition:transform .12s ease}
+body.cnfl-day-home button.ghost{border-radius:14px}
+.cnfl-finish-controls button{border-radius:14px}
+.cnfl-close-ready{border-radius:18px;border:0;border-left:4px solid #087855;box-shadow:0 6px 20px rgba(15,23,42,.07)}

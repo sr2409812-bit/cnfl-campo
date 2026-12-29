@@ -18,8 +18,8 @@
   const NAMES={cortes:'Cortes',demanda:'Lectura de demanda',residencial:'Lectura residencial',notificaciones:'Notificaciones'};
 
   const css=`
-.cnfl-timer{background:#fff;border:1px solid #D9E0E7;border-left:4px solid #FF6A13;border-radius:10px;padding:8px 12px;margin:6px 0 10px;color:#172033;font-family:inherit}
-.cnfl-timer[data-mode="off"]{background:#EEF3F8;border:1px solid #D5DEE8;border-left:3px solid #94A3B8;padding:2px 10px;margin:4px 0 8px}
+.cnfl-timer{background:#fff;border:0;border-left:4px solid #FF6A13;border-radius:16px;box-shadow:0 3px 14px rgba(15,23,42,.06);padding:8px 12px;margin:6px 0 10px;color:#172033;font-family:inherit}
+.cnfl-timer[data-mode="off"]{background:#fff;border:1px solid #E2E8F0;border-left:1px solid #E2E8F0;border-radius:999px;padding:2px 14px;margin:4px 0 8px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .cnfl-timer .tm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .cnfl-timer h2{font-size:12px;letter-spacing:.08em;margin:0;color:#00264D;font-weight:900;text-transform:uppercase}
 .cnfl-timer .tm-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -28,7 +28,7 @@
 .cnfl-timer .tm-row{font-size:12px;color:#172033;margin-top:3px;font-variant-numeric:tabular-nums}
 .cnfl-timer .tm-note{font-size:12px;color:#5A6678;margin:4px 0 0;line-height:1.35}
 .cnfl-timer .tm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.cnfl-timer button{min-height:40px;border-radius:8px;border:1px solid #0033A0;background:#0033A0;color:#fff;font-weight:900;padding:0 12px;font-size:13px}
+.cnfl-timer button{min-height:40px;border-radius:12px;border:1px solid #0033A0;background:#0033A0;color:#fff;font-weight:900;padding:0 12px;font-size:13px;transition:transform .12s ease}
 .cnfl-timer button.tm-secondary{background:#fff;color:#0033A0}
 .cnfl-timer .tm-pause{margin-left:auto;min-height:38px;padding:0 12px;font-size:12px}
 .cnfl-timer button:focus-visible,.cnfl-timer input:focus-visible{outline:3px solid #FF6A13;outline-offset:2px}

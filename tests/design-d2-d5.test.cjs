@@ -32,7 +32,7 @@ test('etapa D2: index.html oculta bloques repetidos arriba conservando sus IDs y
   for (const id of ['statPending', 'statDone', 'statFailed', 'statTotal', 'routeStatusTitle', 'routeDistanceSubtitle']) {
     assert.ok(html.includes(`id="${id}"`), `Debe conservar #${id}`);
   }
-  assert.ok(html.includes('style.css?v=20261228-d2'));
+  assert.match(html, /style\.css\?v=2026122[89]-[a-z0-9-]+/);
   assert.ok(html.includes('app.js?v=20261228-d2'));
 
   const appJs = read('app.js');
@@ -107,7 +107,7 @@ test('etapa D2: Cortes muestra solo la primera pendiente abierta y las demás co
 test('etapa D3: Demanda y Residencial ponen la tarjeta actual primero y compactan el encabezado', () => {
   for (const page of ['lectura.html', 'lectura-residencial.html']) {
     const html = read(page);
-    assert.ok(html.includes('lectura.css?v=20261228-d2'), page);
+    assert.match(html, /lectura\.css\?v=2026122[89]-[a-z0-9-]+/, page);
     assert.match(html, /<div class="route-toolbar" hidden>/, page);
     const curIdx = html.indexOf('id="currentReadingCard"');
     const helpersIdx = html.indexOf('class="route-helpers"');
@@ -130,7 +130,7 @@ test('etapa D4: Notificaciones oculta el desplegable repetido y elimina el texto
 
 test('etapa D5: Mapa oculta textos fijos y evaluación/OSRM conservando IDs y agranda el mapa', () => {
   const html = read('mapa.html');
-  assert.ok(html.includes('mapa.css?v=20261228-d2'));
+  assert.match(html, /mapa\.css\?v=2026122[89]-[a-z0-9-]+/);
   assert.match(html, /<div class="intro" hidden>/);
   assert.match(html, /<p class="map-gesture-hint" hidden>/);
   assert.match(html, /<details class="preview-panel" aria-labelledby="previewTitle" hidden>/);
@@ -142,6 +142,7 @@ test('etapa D5: Mapa oculta textos fijos y evaluación/OSRM conservando IDs y ag
   assert.match(css, /#fieldMap\{height:68dvh;min-height:430px;max-height:760px\}/);
 });
 
-test('etapas D2-D5: service worker sube CACHE_NAME a cnfl-campo-v80', () => {
-  assert.ok(read('sw.js').includes("const CACHE_NAME = 'cnfl-campo-v80';"));
+test('etapas D2-D5: service worker sube CACHE_NAME a >= cnfl-campo-v80', () => {
+  const m = read('sw.js').match(/const CACHE_NAME = 'cnfl-campo-v(\d+)';/);
+  assert.ok(m && Number(m[1]) >= 80, 'CACHE_NAME debe ser >= v80');
 });

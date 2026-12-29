@@ -110,3 +110,17 @@ main{padding:6px 8px 20px}
 #routeMode{min-height:38px;padding:6px 10px;font-size:12px}
 #routeOverview{min-height:38px}
 #fieldMap{height:68dvh;min-height:430px;max-height:760px}
+
+/* UI fluida estilo App de Ruta (Uber Driver / Material 3) */
+html,body{background:#F1F5F9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.back-to-work{border-radius:999px;border:0;padding:8px 14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.filters button{border-radius:999px;border:0;box-shadow:0 2px 8px rgba(15,23,42,.07);padding:0 14px;transition:transform .12s ease,background .15s ease}
+.filters button:active,.map-toolbar button:active,#routeMode:active,.list-head button:active{transform:scale(.96)}
+.map-toolbar button,.list-head button{border-radius:999px;border:1px solid #DCE5F0;box-shadow:0 1px 4px rgba(15,23,42,.04)}
+.route-bar{border-radius:16px;border:0;background:#E6F6EE;box-shadow:0 2px 10px rgba(8,120,85,.08);padding:7px 9px}
+#routeMode,#routeOverview{border-radius:12px;border:0;transition:transform .12s ease}
+#fieldMap{border:0;border-radius:20px;box-shadow:0 8px 26px rgba(15,23,42,.10)}
+.selected-panel,.manual-panel{border:0;border-radius:20px;box-shadow:0 8px 26px rgba(15,23,42,.09)}
+.map-item{border:0;border-left:4px solid var(--blue);border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.05);transition:transform .12s ease}
+.map-item:active{transform:scale(.99)}
+@media(max-width:760px){.selected-panel:not([hidden]){border-radius:24px 24px 0 0}}

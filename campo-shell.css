@@ -200,3 +200,67 @@ body.cnfl-module-residencial .bottom-nav{
   padding-top:4px;
   padding-bottom:max(8px,env(safe-area-inset-bottom))
 }
+
+/* UI fluida estilo App de Ruta (Uber Driver / Material 3) */
+body.cnfl-unified{background:#F1F5F9!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.cnfl-module-cortes .app-header,
+body.cnfl-module-demanda .topbar,
+body.cnfl-module-residencial .topbar,
+body.cnfl-module-notificaciones .topbar,
+body.cnfl-module-notificaciones header,
+body.cnfl-module-mapa .topbar,
+body.cnfl-design .topbar{
+  background:linear-gradient(135deg,#00264D 0%,#07396D 100%)!important;
+  border-bottom:0!important;
+  box-shadow:0 4px 16px rgba(0,38,77,.14)!important
+}
+.cnfl-global-menu{
+  background:rgba(255,255,255,.12)!important;
+  border:0!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  transition:transform .12s ease,background .15s ease
+}
+.cnfl-global-menu:active{transform:scale(.94);background:rgba(255,255,255,.2)!important}
+.cnfl-global-drawer{border-radius:0 24px 24px 0}
+.cnfl-global-drawer a{border-radius:14px;transition:background .15s ease}
+body.cnfl-module-cortes .bottom-nav,
+body.cnfl-module-demanda .bottom-nav,
+body.cnfl-module-residencial .bottom-nav{
+  height:auto!important;
+  background:rgba(255,255,255,.96)!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid rgba(15,23,42,.08)!important;
+  box-shadow:0 -6px 24px rgba(15,23,42,.07)!important;
+  padding:6px 8px max(10px,env(safe-area-inset-bottom))!important;
+  gap:4px
+}
+body.cnfl-module-cortes .nav-tab-btn,
+body.cnfl-module-demanda .nav-btn,
+body.cnfl-module-residencial .nav-btn{
+  color:#64748B!important;
+  background:transparent!important;
+  border-radius:14px!important;
+  padding:6px 4px!important;
+  min-height:48px!important;
+  box-shadow:none!important;
+  transition:background .16s ease,color .16s ease,transform .12s ease
+}
+body.cnfl-module-cortes .nav-tab-btn.active,
+body.cnfl-module-demanda .nav-btn.active,
+body.cnfl-module-residencial .nav-btn.active{
+  background:#EEF4FF!important;
+  color:#0033A0!important;
+  box-shadow:none!important
+}
+body.cnfl-module-cortes .nav-tab-btn.active i,
+body.cnfl-module-demanda .nav-btn.active i,
+body.cnfl-module-residencial .nav-btn.active i{
+  color:#FF6A13!important
+}
+body.cnfl-module-cortes .nav-tab-btn:active,
+body.cnfl-module-demanda .nav-btn:active,
+body.cnfl-module-residencial .nav-btn:active{
+  transform:scale(.95)
+}
