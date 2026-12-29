@@ -79,20 +79,26 @@
   function changeManual(next){if(inventory)return false;if(next.length>MAX_MANUAL_STOPS_PER_MODULE){showRouteWarning('La ruta de '+names[scope]+' admite hasta 120 paradas. Las otras rutas se conservan.');return false;}const proposed=[...manualKeys.filter(k=>!k.startsWith(scope+':')),...next];if(!persistManual(proposed))return false;manualKeys=proposed;routeWarning='';manualTrace=null;manualDraft=false;manualToken++;document.getElementById('manualUnfiltered').hidden=true;if(preview) clearPreview();else render();return true;}
   function addManual(o){if(inventory||o.type!==scope||o.done||manualKeys.includes(key(o)))return false;if(routeKeys().length>=MAX_MANUAL_STOPS_PER_MODULE){showRouteWarning('La ruta de '+names[scope]+' admite hasta 120 paradas. Las otras rutas se conservan.');return false;}return changeManual([...routeKeys(),key(o)]);}
   function focusJob(o){clusterKeys=null;selectedKey=key(o);renderSelection();if(map&&o.lat!==null)map.setView([o.lat,o.lon],Math.max(map.getZoom(),16));}
+  function toggleManualStop(o){
+    if(inventory||o.type!==scope||o.done)return false;
+    const k=key(o),current=routeKeys(),pos=current.indexOf(k);
+    if(pos>=0){const next=[...current];next.splice(pos,1);return changeManual(next);}
+    return addManual(o);
+  }
   function renderCluster(){
     const scrollTop=selectedPanel.scrollTop;
     const rows=visibleRows().filter(o=>clusterKeys.includes(key(o)));
     if(!rows.length){clusterKeys=null;selectedPanel.hidden=true;return;}
     selectedPanel.hidden=false;
-    selectedPanel.innerHTML='<div class="sheet-header"><div><h2>'+rows.length+' puntos muy cercanos</h2><p>'+(routeMode?'Elegí cuál agregar a la ruta':'Elegí la orden que querés revisar')+'</p></div><button id="closeSelected" type="button" aria-label="Cerrar lista">×</button></div><div id="clusterChoices" class="cluster-choices"></div>';
+    selectedPanel.innerHTML='<div class="sheet-header"><div><h2>'+rows.length+' puntos muy cercanos</h2><p>'+(routeMode?'Tocá para agregar o quitar de tu ruta':'Elegí la orden que querés revisar')+'</p></div><button id="closeSelected" type="button" aria-label="Cerrar lista">×</button></div><div id="clusterChoices" class="cluster-choices"></div>';
     document.getElementById('closeSelected').onclick=()=>{clusterKeys=null;selectedPanel.hidden=true;};
     const choices=document.getElementById('clusterChoices');
     rows.forEach(o=>{
       const b=document.createElement('button');b.type='button';b.className='cluster-choice';
       const position=routeKeys().indexOf(key(o));
-      b.textContent=(position>=0?'#'+(position+1)+' · ':'')+o.label+' · '+o.loc+(o.inventory?' · GPS GUARDADO':o.done?' · HECHO':position>=0?' · EN RUTA':' · PENDIENTE');
+      b.textContent=(position>=0?'#'+(position+1)+' · ':'')+o.label+' · '+o.loc+(o.inventory?' · GPS GUARDADO':o.done?' · HECHO':position>=0?(routeMode?' · EN RUTA (quitar)':' · EN RUTA'):(routeMode?' · + AGREGAR':' · PENDIENTE'));
       b.onclick=()=>{
-        if(routeMode&&!o.done&&position<0){addManual(o);return;}
+        if(routeMode&&!o.done){toggleManualStop(o);return;}
         focusJob(o);
       };
       choices.append(b);
@@ -109,13 +115,14 @@
     const near=window.CNFLFieldMapData.nearby(all,o,250).filter(available);
     const choices=near.length?near.slice(0,8):window.CNFLFieldMapData.nearby(all,o,Infinity).filter(available).slice(0,3);
     const coords=encodeURIComponent(o.lat+','+o.lon);
+    const inRoute=!o.inventory&&manualKeys.includes(key(o));
     selectedPanel.innerHTML='<div class="sheet-header"><div><h2>'+safe(o.label)+'</h2><p>'+safe(names[o.type])+' · Localización '+safe(o.loc)+' · '+(o.inventory?'GPS GUARDADO':o.done?'GESTIONADO':'PENDIENTE')+'</p></div><button id="closeSelected" type="button" aria-label="Cerrar ficha">×</button></div>'+
-      (o.inventory?'<div class="selected-actions">'+(o.orders.length?o.orders.map(job=>'<a href="'+safe(job.href)+'">'+safe(names[job.type])+' · '+safe(job.label)+'</a>').join(''):'<p>Sin orden activa. Localización guardada para consulta.</p>')+'</div>':'<div class="selected-actions"><button id="addSelected" type="button" '+(o.done||manualKeys.includes(key(o))?'disabled':'')+'>'+(manualKeys.includes(key(o))?'EN MI RUTA':'AÑADIR A MI RUTA')+'</button><a href="'+safe(o.href)+'">ABRIR FICHA</a></div>')+
-      '<h3>'+(o.inventory?'Localizaciones cercanas':near.length?'Pendientes a 250 m ('+near.length+')':'Sin pendientes a 250 m · los más cercanos')+'</h3><div id="nearbyList"></div>'+
       (o.lat===null?'<p>GPS no disponible o en conflicto.</p>':'<div class="sheet-links"><a target="_blank" rel="noopener" href="https://www.waze.com/ul?ll='+coords+'&navigate=yes">WAZE</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+coords+'">MAPS</a></div>')+
-      (o.type==='cortes'?'<details class="quick-status"><summary>CAMBIAR ESTADO DE ESTA ORDEN</summary><div class="quick-grid">'+[['cortado','Cortado'],['avisado','Avisado'],['reconectado','Reconectado'],['pago','Pagó sitio'],['no_acceso','Sin acceso'],['pending','Devolver a pendiente']].map(([value,label])=>'<button type="button" data-status="'+value+'" '+((o.done?value==='pending':value!=='pending')?'':'disabled')+'>'+label+'</button>').join('')+'</div></details>':'');
+      (o.inventory?'<div class="selected-actions">'+(o.orders.length?o.orders.map(job=>'<a href="'+safe(job.href)+'">'+safe(names[job.type])+' · '+safe(job.label)+'</a>').join(''):'<p>Sin orden activa. Localización guardada para consulta.</p>')+'</div>':'<div class="selected-actions"><button id="addSelected" type="button" '+(o.done?'disabled':'')+'>'+(inRoute?'QUITAR DE RUTA':'+ AÑADIR A RUTA')+'</button><a href="'+safe(o.href)+'">ABRIR FICHA</a></div>')+
+      (o.type==='cortes'?'<details class="quick-status"><summary>CAMBIAR ESTADO DE ESTA ORDEN</summary><div class="quick-grid">'+[['cortado','Cortado'],['avisado','Avisado'],['reconectado','Reconectado'],['pago','Pagó sitio'],['no_acceso','Sin acceso'],['pending','Devolver a pendiente']].map(([value,label])=>'<button type="button" data-status="'+value+'" '+((o.done?value==='pending':value!=='pending')?'':'disabled')+'>'+label+'</button>').join('')+'</div></details>':'')+
+      '<h3>'+(o.inventory?'Localizaciones cercanas':near.length?'Pendientes a 250 m ('+near.length+')':'Sin pendientes a 250 m · los más cercanos')+'</h3><div id="nearbyList"></div>';
     document.getElementById('closeSelected').onclick=()=>{selectedKey=null;selectedPanel.hidden=true;};
-    if(!o.inventory)document.getElementById('addSelected').onclick=()=>addManual(o);
+    if(!o.inventory)document.getElementById('addSelected').onclick=()=>toggleManualStop(o);
     selectedPanel.querySelectorAll('[data-status]').forEach(button=>button.onclick=()=>{
       if(!window.CNFLFieldMapData.setCutStatus(o.loc,o.orderId,button.dataset.status)){manualStatus.textContent='No pude actualizar la orden. Revisá el almacenamiento del teléfono.';return;}
       if(preview)clearPreview();else render();
@@ -134,9 +141,18 @@
     manualPanel.hidden=!stops.length;
     document.getElementById('manualCount').textContent=stops.length+(stops.length===1?' parada':' paradas');
     routeModeButton.setAttribute('aria-pressed',String(routeMode));
-    routeModeButton.textContent=routeMode?'LISTO':'ARMAR MI RUTA';
-    routeHint.textContent=routeWarning||(routeMode?stops.length+(stops.length===1?' parada':' paradas')+' · tocá la siguiente':stops.length?stops.length+(stops.length===1?' parada guardada':' paradas guardadas'):'Tocá “Armar mi ruta” para empezar');
+    routeModeButton.textContent=routeMode?'LISTO':'ARMAR MANUAL';
+    routeHint.textContent=routeWarning||(routeMode?stops.length+(stops.length===1?' parada':' paradas')+' · tocá pines para agregar o quitar':stops.length?stops.length+(stops.length===1?' parada ordenada':' paradas ordenadas'):'Ordená automático o tocá puntos en el mapa');
     routeOverview.hidden=!stops.length;
+    routeOverview.textContent='VER ORDEN ('+stops.length+')';
+    const goFirst=document.getElementById('goFirstWaze');
+    if(goFirst){
+      const first=stops[0];
+      if(first&&first.lat!==null&&first.lon!==null){
+        goFirst.href='https://www.waze.com/ul?ll='+encodeURIComponent(first.lat+','+first.lon)+'&navigate=yes';
+        goFirst.hidden=false;
+      }else goFirst.hidden=true;
+    }
     document.getElementById('traceManual').disabled=stops.length<2;
     document.getElementById('showManual').disabled=!preview;
     document.getElementById('undoManual').disabled=!stops.length;
@@ -184,7 +200,17 @@
         const compact=(preview?preview.ordered.length:routeKeys().length)>40, diameter=compact?24:30;
         const marker=number ? L.marker([first.lat,first.lon],{bubblingMouseEvents:false,icon:L.divIcon({className:'route-stop-icon'+(compact?' dense':''),html:'<span>'+number+'</span>',iconSize:[diameter,diameter],iconAnchor:[diameter/2,diameter/2]})}) :
           L.circleMarker([first.lat,first.lon],{bubblingMouseEvents:false,radius:9,color:'#fff',weight:2,fillColor:color,fillOpacity:first.done?.55:.95});
-        marker.on('click',()=>{clusterKeys=null;selectedKey=key(first);if(routeMode)addManual(first);renderSelection();}).addTo(layer);
+        marker.on('click',()=>{
+          clusterKeys=null;
+          if(routeMode){
+            selectedKey=null;
+            selectedPanel.hidden=true;
+            toggleManualStop(first);
+            return;
+          }
+          selectedKey=key(first);
+          renderSelection();
+        }).addTo(layer);
       });
       if(routeLayer) routeLayer.remove();
       routeLayer=null;
@@ -259,6 +285,60 @@
     }catch(_){}
     return {lat:9.91154,lon:-84.07826,name:'La Guaca · San Sebastián'};
   }
+  function haversineMeters(a,b){
+    const R=6371000,rad=Math.PI/180;
+    const dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad;
+    const x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+    return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));
+  }
+  function orderPendingFromPoint(rows,start){
+    const seen=new Set(),pool=[];
+    for(const o of (Array.isArray(rows)?rows:[])){
+      if(!o||o.done||o.lat===null||o.lon===null)continue;
+      const lat=Number(o.lat),lon=Number(o.lon);
+      if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+      const k=o.type+':'+o.loc;
+      if(seen.has(k))continue;
+      seen.add(k);
+      pool.push({k,lat,lon});
+      if(pool.length>=MAX_MANUAL_STOPS_PER_MODULE)break;
+    }
+    if(pool.length<=1)return pool.map(p=>p.k);
+    const hasStart=start&&Number.isFinite(Number(start.lat))&&Number.isFinite(Number(start.lon));
+    let cur=hasStart?{lat:Number(start.lat),lon:Number(start.lon)}:pool[0];
+    const left=pool.slice();
+    if(!hasStart)left.shift();
+    const route=hasStart?[]:[pool[0]];
+    while(left.length){
+      let bestIdx=0,bestDist=Infinity;
+      for(let i=0;i<left.length;i++){
+        const d=haversineMeters(cur,left[i]);
+        if(d<bestDist){bestDist=d;bestIdx=i;}
+      }
+      const next=left.splice(bestIdx,1)[0];
+      route.push(next);
+      cur=next;
+    }
+    const cost=arr=>{
+      let sum=hasStart?haversineMeters({lat:Number(start.lat),lon:Number(start.lon)},arr[0]):0;
+      for(let i=0;i<arr.length-1;i++)sum+=haversineMeters(arr[i],arr[i+1]);
+      return sum;
+    };
+    let bestCost=cost(route);
+    for(let pass=0;pass<25;pass++){
+      let improved=false;
+      for(let i=0;i<route.length-1;i++){
+        for(let j=i+1;j<route.length;j++){
+          const cand=[...route.slice(0,i),...route.slice(i,j+1).reverse(),...route.slice(j+1)];
+          const c=cost(cand);
+          if(c+1<bestCost){route.splice(0,route.length,...cand);bestCost=c;improved=true;}
+        }
+      }
+      if(!improved)break;
+    }
+    return route.map(p=>p.k);
+  }
+  window.CNFLMapQuickOrder={orderPendingFromPoint};
   function reviewKey(result){
     return JSON.stringify([type,result.unfiltered,result.start.lat.toFixed(5),result.start.lon.toFixed(5),result.ordered.map(s=>s.jobs.map(j=>j.type+':'+j.loc).sort())]);
   }
@@ -323,6 +403,32 @@
   document.getElementById('fitPoints').onclick=fit;
   document.getElementById('goList').onclick=()=>document.getElementById('mapList').scrollIntoView({behavior:'smooth',block:'start'});
   routeModeButton.onclick=()=>{routeMode=!routeMode;selectedKey=null;clusterKeys=null;selectedPanel.hidden=true;renderManual();};
+  const autoOrderBtn=document.getElementById('autoOrderRoute');
+  if(autoOrderBtn){
+    autoOrderBtn.onclick=async()=>{
+      if(inventory)return;
+      const pending=visibleRows().filter(o=>o.type===scope&&!o.done&&o.lat!==null&&o.lon!==null);
+      if(!pending.length){showRouteWarning('No hay pendientes con GPS para ordenar.');return;}
+      const oldLabel=autoOrderBtn.textContent;
+      autoOrderBtn.disabled=true;autoOrderBtn.textContent='ORDENANDO…';
+      let usedFallback=false;
+      try{
+        let start=null;
+        try{start=await fromBrowser();}catch(_){start=pending[0];usedFallback=true;}
+        const ordered=orderPendingFromPoint(pending,start);
+        routeMode=false;
+        selectedKey=null;clusterKeys=null;selectedPanel.hidden=true;
+        if(changeManual(ordered)){
+          routeHint.textContent=usedFallback
+            ?ordered.length+' paradas ordenadas (sin GPS actual, desde el primer punto)'
+            :ordered.length+' paradas ordenadas desde tu ubicación';
+          fit();
+        }
+      }finally{
+        autoOrderBtn.disabled=false;autoOrderBtn.textContent=oldLabel;
+      }
+    };
+  }
   routeOverview.onclick=()=>{selectedKey=null;clusterKeys=null;selectedPanel.hidden=true;manualPanel.open=true;manualPanel.scrollIntoView({behavior:'smooth',block:'start'});};
   document.getElementById('traceManual').onclick=()=>traceManual(false);
   document.getElementById('manualUnfiltered').onclick=()=>{if(manualDraft)traceManual(true);};

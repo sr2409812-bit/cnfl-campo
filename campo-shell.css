@@ -288,3 +288,14 @@ body.cnfl-in-journey .drawer-modules-label{display:none}
 .drawer-dot.offline{background:#D97706}
 .drawer-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px 4px;margin-top:4px;border-top:1px solid #E2E8F0;font-size:11px;color:#64748B;font-weight:700}
 .drawer-reload-btn{min-height:34px;padding:4px 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#0033A0;font-size:11px;font-weight:800;cursor:pointer}
+
+/* Bloque 1: header siempre arriba con botón ☰↔✕ visible y cajón debajo del header */
+body.cnfl-unified .topbar,
+body.cnfl-unified .app-header,
+body.cnfl-module-notificaciones header{
+  z-index:2300!important
+}
+.cnfl-global-scrim{top:54px!important;z-index:2150!important}
+.cnfl-global-drawer{top:54px!important;z-index:2200!important;border-radius:0 20px 20px 0;padding-top:12px}
+.cnfl-global-menu.is-open{background:var(--cnfl-shell-orange)!important;color:#fff!important}
+.cnfl-global-drawer .drawer-brand{display:none}
