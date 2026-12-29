@@ -143,6 +143,9 @@ test('Bloque 1: mapa pone Waze/Maps antes de cercanos, incluye botones nuevos y 
   assert.ok(mapaHtml.includes('mapa.css?v=20261229-b1'));
   assert.ok(mapaHtml.includes('campo-shell.css?v=20261229-b1'));
 
-  assert.ok(read('campo-shell.js').includes("const APP_VERSION='v83';"));
-  assert.ok(read('sw.js').includes("const CACHE_NAME = 'cnfl-campo-v83';"));
+  const swMatch = read('sw.js').match(/const CACHE_NAME = 'cnfl-campo-v(\d+)';/);
+  const shellMatch = read('campo-shell.js').match(/const APP_VERSION='v(\d+)';/);
+  assert.ok(swMatch && shellMatch, 'Debe existir versión en sw.js y campo-shell.js');
+  assert.equal(shellMatch[1], swMatch[1]);
+  assert.ok(Number(swMatch[1]) >= 83, 'Versión debe ser >= v83');
 });

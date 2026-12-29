@@ -44,6 +44,8 @@ button:active,a.btn:active{transform:scale(.97)}
 .row{border-radius:12px;padding:11px 8px;transition:background .15s ease}
 .row.current{outline:0;background:#FFF4EC;box-shadow:inset 0 0 0 2px #FF6A13}
 .badge{border-radius:999px;padding:4px 10px;font-weight:800}
+.ruta-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.btn-pdf-inline{width:auto;min-height:36px;padding:7px 12px;font-size:12px;border-radius:10px;background:linear-gradient(135deg,#FF6A13 0%,#E05504 100%);color:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(255,106,19,.22)}
 </style>
   <link rel="stylesheet" href="journey.css?v=20261125-etapa2a">
   <link rel="stylesheet" href="campo-shell.css?v=20261229-b1" />
@@ -82,13 +84,17 @@ button:active,a.btn:active{transform:scale(.97)}
 </div>
 
 <div class="panel">
-  <div class="label" style="margin-bottom:8px">RUTA</div>
+  <div class="ruta-head">
+    <div class="label">RUTA</div>
+    <button type="button" class="btn-pdf-inline" onclick="shareNotificationsPdf()"><i class="fa-solid fa-file-pdf"></i> REPORTE PDF</button>
+  </div>
   <div id="list"></div>
 </div>
 </main>
 
 <script src="notification-stops.js?v=20261026-map1"></script>
 <script src="field-route.js?v=20261029-unified1"></script>
+<script src="report-pdf.js?v=20261229-b2"></script>
 <script>
 const DEFAULT_STOPS=window.CNFL_NOTIFICATION_STOPS;
 const KEY="cnfl_notificaciones_20261019_v2";
@@ -389,6 +395,29 @@ async function optimizeFromHere(){
     alert("No cambié la ruta. "+(e.message||e));
   }finally{
     btn.disabled=false;btn.textContent=old;
+  }
+}
+async function shareNotificationsPdf(){
+  if(!window.CNFLReportPdf||typeof window.CNFLReportPdf.buildNotificationsPdf!=='function'){
+    alert('No se cargó el generador de PDF. Recargá la app.');return;
+  }
+  const stops=currentStops();
+  const doneCount=stops.filter(s=>!!state.done[s[0]]).length;
+  const pending=stops.length-doneCount;
+  try{
+    const bytes=window.CNFLReportPdf.buildNotificationsPdf({stops,done:state.done,meta:state.meta});
+    const filename=window.CNFLReportPdf.safeFilename('control-notificaciones','');
+    const result=await window.CNFLReportPdf.shareOrDownloadPdf({
+      bytes,filename,
+      title:'Control de Notificaciones · CNFL Campo',
+      text:`Notificaciones: ${doneCount} gestionadas, ${pending} pendientes.`
+    });
+    if(result.method==='download'){
+      const rs=document.getElementById('routeStatus');
+      if(rs)rs.textContent=`PDF descargado: ${filename}`;
+    }
+  }catch(_){
+    alert('No se pudo generar el PDF.');
   }
 }
 initializeNotificationView();

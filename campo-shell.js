@@ -1,5 +1,5 @@
 (function(){
-  const APP_VERSION='v83';
+  const APP_VERSION='v84';
   const path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   const moduleName=path==='index.html'?'cortes':path==='lectura.html'?'demanda':path==='lectura-residencial.html'?'residencial':path==='notificaciones.html'?'notificaciones':path==='mapa.html'?'mapa':path==='hoy.html'?'hoy':path==='backup.html'?'respaldo':'';
 

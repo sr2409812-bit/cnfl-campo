@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cnfl-campo-v83';
+const CACHE_NAME = 'cnfl-campo-v84';
 
 const CORE_ASSETS = [
   './',
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   './app.js',
   './order-share.js',
   './cuts-liquidation.js',
+  './report-pdf.js',
   './cuts-manual-order.js',
   './field-route.js',
   './telegram-fix.js',
