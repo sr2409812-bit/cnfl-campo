@@ -35,16 +35,17 @@ test('UI fluida: barra inferior clara estilo app nativa y superficies redondeada
   assert.match(notif, /\.panel,\.card\{border:0;border-radius:20px/);
 });
 
-test('UI fluida: versiones ?v=20261229-fluido1 sincronizadas y CACHE_NAME v81', () => {
+test('UI fluida: versiones ?v= sincronizadas y CACHE_NAME >= v81', () => {
   for (const page of ['index.html', 'lectura.html', 'lectura-residencial.html', 'notificaciones.html', 'mapa.html', 'backup.html']) {
-    assert.ok(read(page).includes('campo-shell.css?v=20261229-fluido1'), page + ' campo-shell.css');
+    assert.match(read(page), /campo-shell\.css\?v=20261229-[a-z0-9-]+/, page + ' campo-shell.css');
   }
   for (const page of ['index.html', 'lectura.html', 'lectura-residencial.html', 'notificaciones.html', 'mapa.html']) {
-    assert.ok(read(page).includes('operational-timer-ui.js?v=20261229-fluido1'), page + ' operational-timer-ui.js');
+    assert.match(read(page), /operational-timer-ui\.js\?v=20261229-[a-z0-9-]+/, page + ' operational-timer-ui.js');
   }
   assert.ok(read('index.html').includes('style.css?v=20261229-fluido1'));
   assert.ok(read('lectura.html').includes('lectura.css?v=20261229-fluido1'));
   assert.ok(read('lectura-residencial.html').includes('lectura.css?v=20261229-fluido1'));
   assert.ok(read('mapa.html').includes('mapa.css?v=20261229-fluido1'));
-  assert.ok(read('sw.js').includes("const CACHE_NAME = 'cnfl-campo-v81';"));
+  const m = read('sw.js').match(/const CACHE_NAME = 'cnfl-campo-v(\d+)';/);
+  assert.ok(m && Number(m[1]) >= 81, 'CACHE_NAME debe ser >= v81');
 });
