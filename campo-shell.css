@@ -264,3 +264,27 @@ body.cnfl-module-demanda .nav-btn:active,
 body.cnfl-module-residencial .nav-btn:active{
   transform:scale(.95)
 }
+
+/* Centro de control en la barra lateral */
+.cnfl-global-drawer{overflow-y:auto;-webkit-overflow-scrolling:touch;gap:2px}
+body.cnfl-has-drawer-timer .cnfl-timer[data-mode="off"]{display:none!important}
+body.cnfl-in-journey .drawer-modules-label{display:none}
+.drawer-close-btn{margin-left:auto;width:36px;height:36px;min-height:36px;border:0;border-radius:10px;background:#F1F5F9;color:#334E68;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;flex:none}
+.drawer-journey-card{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:12px;margin:0 4px 8px}
+.drawer-journey-kicker{font-size:10px;font-weight:900;letter-spacing:.1em;color:#0033A0}
+.drawer-journey-title{font-size:14px;font-weight:800;color:#0F172A;margin-top:3px;line-height:1.25}
+.drawer-journey-meta{font-size:12px;color:#475569;margin-top:3px;line-height:1.35}
+.drawer-progress-track{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin:8px 0}
+.drawer-progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FF6A13,#FF8A3D);transition:width .25s ease}
+.drawer-journey-close{width:100%;min-height:40px;border:1px solid #FECACA;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:12px;font-weight:800;cursor:pointer;margin-top:2px}
+.drawer-quick-group{display:grid;gap:4px;margin:2px 0 8px}
+.drawer-quick-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:12px;background:#F8FAFC;color:#172033;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:background .15s ease}
+.drawer-quick-btn:active{background:#EEF4FF}
+.drawer-quick-btn i{width:22px;text-align:center;color:#0033A0}
+.drawer-health-card{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:10px 12px;margin:8px 4px 6px;display:grid;gap:6px;font-size:12px;color:#334E68;font-weight:700}
+.drawer-health-row{display:flex;align-items:center;gap:8px}
+.drawer-health-row i{width:14px;text-align:center;color:#0033A0}
+.drawer-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#168A5B;flex:none;margin:0 3px}
+.drawer-dot.offline{background:#D97706}
+.drawer-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px 4px;margin-top:4px;border-top:1px solid #E2E8F0;font-size:11px;color:#64748B;font-weight:700}
+.drawer-reload-btn{min-height:34px;padding:4px 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#0033A0;font-size:11px;font-weight:800;cursor:pointer}

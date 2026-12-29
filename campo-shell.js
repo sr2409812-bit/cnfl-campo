@@ -1,6 +1,26 @@
 (function(){
+  const APP_VERSION='v82';
   const path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
   const moduleName=path==='index.html'?'cortes':path==='lectura.html'?'demanda':path==='lectura-residencial.html'?'residencial':path==='notificaciones.html'?'notificaciones':path==='mapa.html'?'mapa':path==='hoy.html'?'hoy':path==='backup.html'?'respaldo':'';
+
+  function clearNode(node){
+    if(!node)return;
+    if(typeof node.replaceChildren==='function')node.replaceChildren();
+    else{node.textContent='';if(Array.isArray(node.children))node.children.length=0;}
+  }
+  function mk(tag,cls,text){
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text!==undefined)n.textContent=text;
+    return n;
+  }
+  function countValidGps(){
+    try{
+      const cache=JSON.parse(localStorage.getItem('cnfl_geocache')||'{}');
+      if(!cache||typeof cache!=='object')return 0;
+      return Object.values(cache).filter(g=>g&&g.status!=='conflict'&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lon))).length;
+    }catch(_){return 0;}
+  }
 
   document.body.classList.add('cnfl-unified');
   if(moduleName) document.body.classList.add('cnfl-module-'+moduleName);
@@ -31,17 +51,23 @@
     drawer.innerHTML=
       '<div class="drawer-brand">'+
         '<div class="drawer-logo"><i class="fa-solid fa-bolt"></i></div>'+
-        '<div><div class="drawer-title">CNFL CAMPO</div><div class="drawer-sub">TRABAJO EN CAMPO</div></div>'+
+        '<div><div class="drawer-title">CNFL CAMPO</div><div class="drawer-sub">CENTRO DE CONTROL</div></div>'+
+        '<button id="cnflDrawerClose" class="drawer-close-btn" type="button" aria-label="Cerrar menú">×</button>'+
       '</div>'+
+      '<div id="cnflDrawerJourney"></div>'+
       '<a href="campo.html?inicio=1" data-module="jornada"><i class="fa-solid fa-calendar-day"></i><span>Mi jornada</span></a>'+
-      '<div class="drawer-label">TIPO DE TRABAJO</div>'+
+      '<div id="cnflDrawerQuick"></div>'+
+      '<div class="drawer-label drawer-modules-label">TIPO DE TRABAJO</div>'+
       '<a href="index.html" data-module="cortes"><i class="fa-solid fa-bolt"></i><span>Cortes</span></a>'+
       '<a href="lectura.html" data-module="demanda"><i class="fa-solid fa-gauge-high"></i><span>Lectura de demanda</span></a>'+
       '<a href="lectura-residencial.html" data-module="residencial"><i class="fa-solid fa-house-signal"></i><span>Lectura residencial</span></a>'+
       '<a href="notificaciones.html" data-module="notificaciones"><i class="fa-solid fa-file-signature"></i><span>Notificaciones</span></a>'+
       '<a href="mapa.html" data-module="mapa"><i class="fa-solid fa-map-location-dot"></i><span>Mapa general</span></a>'+
+      '<div id="cnflDrawerTimerSlot"></div>'+
       '<div class="drawer-spacer"></div>'+
-      '<a href="backup.html" data-module="respaldo"><i class="fa-solid fa-shield-halved"></i><span>Respaldo</span></a>';
+      '<div id="cnflDrawerHealth"></div>'+
+      '<a href="backup.html" data-module="respaldo"><i class="fa-solid fa-shield-halved"></i><span>Respaldo</span></a>'+
+      '<div class="drawer-footer"><span>CNFL Campo · '+APP_VERSION+'</span><button id="cnflDrawerReload" class="drawer-reload-btn" type="button">Actualizar</button></div>';
     document.body.appendChild(drawer);
   }
 
@@ -53,6 +79,7 @@
   }
 
   function openMenu(){
+    renderDrawerPanels();
     drawer.classList.add('open');
     scrim.classList.add('show');
     menu.setAttribute('aria-expanded','true');
@@ -68,6 +95,17 @@
   menu.onclick=openMenu;
   scrim.onclick=closeMenu;
   drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+  const closeBtn=document.getElementById('cnflDrawerClose');
+  if(closeBtn)closeBtn.onclick=closeMenu;
+  const reloadBtn=document.getElementById('cnflDrawerReload');
+  if(reloadBtn){
+    reloadBtn.onclick=()=>{
+      const sw=navigator&&navigator.serviceWorker;
+      if(sw&&typeof sw.getRegistration==='function'){
+        sw.getRegistration().then(r=>r&&typeof r.update==='function'?r.update():null).catch(()=>{}).finally(()=>location.reload());
+      }else{location.reload();}
+    };
+  }
 
   drawer.querySelectorAll('[data-module]').forEach(a=>a.classList.remove('active'));
   const active=drawer.querySelector('[data-module="'+moduleName+'"]');
@@ -229,4 +267,112 @@
       location.assign('mapa.html?tipo='+encodeURIComponent(selected)+'&volver='+encodeURIComponent(moduleName)+'&v=20261030-simple1'+olderFlag);
     };
   }
+
+  function drawerReportText(active,p){
+    if(active.module==='cortes'&&typeof window.generateLiquidationText==='function')return window.generateLiquidationText();
+    const label=journey?.MODULES?.[active.module]||active.module;
+    return 'CNFL Campo · '+label+'\nJornada: '+active.date+(p.routeName?'\nRuta: '+p.routeName:'')+'\nTotal: '+p.total+'\nGestionadas: '+p.done+'\nPendientes: '+p.pending;
+  }
+  function renderDrawerPanels(){
+    const journeySlot=document.getElementById('cnflDrawerJourney');
+    const quickSlot=document.getElementById('cnflDrawerQuick');
+    const healthSlot=document.getElementById('cnflDrawerHealth');
+    const timerSlot=document.getElementById('cnflDrawerTimerSlot');
+    if(timerSlot&&window.CNFLOperationalTimerUI){
+      document.body.classList.add('cnfl-has-drawer-timer');
+      if(typeof window.CNFLOperationalTimerUI.refresh==='function')window.CNFLOperationalTimerUI.refresh();
+    }
+    const active=journey?.read?.(localStorage)?.active;
+    const isOpen=!!(active&&!active.finishedAt&&Object.hasOwn(journey.MODULES,active.module));
+    if(journeySlot){
+      clearNode(journeySlot);
+      const card=mk('div','drawer-journey-card');
+      if(isOpen){
+        const p=journey.progress(localStorage,active.module,window.CNFL_NOTIFICATION_STOPS);
+        const modLabel=journey.MODULES[active.module]||active.module;
+        card.append(mk('div','drawer-journey-kicker','JORNADA EN CURSO'));
+        card.append(mk('div','drawer-journey-title',modLabel+(p.routeName?' · '+p.routeName:'')));
+        const summaryText=p.total?p.done+' de '+p.total+' gestionadas · '+p.pending+' pendientes':'Sin órdenes cargadas aún';
+        card.append(mk('div','drawer-journey-meta',summaryText));
+        const track=mk('div','drawer-progress-track');
+        const fill=mk('div','drawer-progress-fill');
+        const pct=p.total?Math.round((p.done/p.total)*100):0;
+        if(fill.style)fill.style.width=pct+'%';
+        track.append(fill);card.append(track);
+        const closeJ=mk('button','drawer-journey-close','CERRAR JORNADA');
+        closeJ.type='button';
+        closeJ.onclick=()=>{
+          const current=journey.read(localStorage).active;
+          if(!current||current.id!==active.id||current.finishedAt){closeMenu();return;}
+          const now=journey.progress(localStorage,current.module,window.CNFL_NOTIFICATION_STOPS);
+          if(!confirm(now.pending?'Quedan '+now.pending+' pendientes. ¿Cerrar la jornada y guardarla?':'¿Cerrar la jornada y guardarla?'))return;
+          try{
+            const saved=journey.close(localStorage,{...now,report:drawerReportText(current,now)});
+            if(!saved)throw Error('No se pudo confirmar el cierre');
+            location.assign('campo.html?inicio=1');
+          }catch(_){alert('No se pudo cerrar la jornada. Revisá el almacenamiento antes de intentarlo de nuevo.');}
+        };
+        card.append(closeJ);
+      }else{
+        card.append(mk('div','drawer-journey-kicker','SIN JORNADA ACTIVA'));
+        card.append(mk('div','drawer-journey-meta','Elegí un trabajo desde Mi jornada para ver el avance aquí.'));
+      }
+      journeySlot.append(card);
+    }
+    if(quickSlot){
+      clearNode(quickSlot);
+      if(isOpen){
+        const items=[];
+        if(moduleName==='cortes'){
+          items.push({icon:'fa-map-location-dot',label:'Mapa de cortes',run:()=>window.openCutsMap?.()});
+          items.push({icon:'fa-file-arrow-up',label:'Cargar PDF',run:()=>window.switchTab?.('cargar',document.querySelectorAll('.nav-tab-btn')[1])});
+          items.push({icon:'fa-file-lines',label:'Cierre / Reporte',run:()=>window.switchTab?.('resumen',document.querySelectorAll('.nav-tab-btn')[2])});
+          items.push({icon:'fa-clock-rotate-left',label:'Memoria 14 días',run:()=>window.switchTab?.('historial',document.querySelectorAll('.nav-tab-btn')[3])});
+        }else if(moduleName==='demanda'||moduleName==='residencial'){
+          items.push({icon:'fa-map-location-dot',label:'Mapa de lectura',run:()=>window.cnflOpenSharedMap?.(moduleName)});
+          items.push({icon:'fa-location-dot',label:'Pendientes cerca de mí',run:()=>{window.switchReadingTab?.('route',document.getElementById('tabRoute'));window.showNearbyReadings?.();}});
+          items.push({icon:'fa-file-arrow-up',label:'Cargar PDFs',run:()=>window.switchReadingTab?.('load',document.getElementById('tabLoad'))});
+          items.push({icon:'fa-chart-column',label:'Resumen / Control',run:()=>window.switchReadingTab?.('summary',document.getElementById('tabSummary'))});
+        }else if(moduleName==='notificaciones'){
+          items.push({icon:'fa-map-location-dot',label:'Mapa de notificaciones',run:()=>window.cnflOpenSharedMap?.('notificaciones')});
+        }else if(moduleName==='mapa'){
+          const target=active.module;
+          items.push({icon:'fa-arrow-left',label:'Volver a '+(journey.MODULES[target]||target),run:()=>location.assign(journey.pages[target]+'?jornada=1')});
+        }
+        if(items.length){
+          quickSlot.append(mk('div','drawer-label','ACCESOS RÁPIDOS'));
+          const group=mk('div','drawer-quick-group');
+          items.forEach(item=>{
+            const b=mk('button','drawer-quick-btn');
+            b.type='button';
+            const icon=mk('i','fa-solid '+item.icon);
+            icon.setAttribute('aria-hidden','true');
+            b.append(icon,mk('span',null,item.label));
+            b.onclick=()=>{closeMenu();item.run();};
+            group.append(b);
+          });
+          quickSlot.append(group);
+        }
+      }
+    }
+    if(healthSlot){
+      clearNode(healthSlot);
+      const online=navigator?navigator.onLine!==false:true;
+      const box=mk('div','drawer-health-card');
+      const netRow=mk('div','drawer-health-row');
+      const dot=mk('span','drawer-dot'+(online?'':' offline'));
+      netRow.append(dot,mk('span',null,online?'En línea':'Sin señal · datos en teléfono'));
+      const gpsRow=mk('div','drawer-health-row');
+      const gpsIcon=mk('i','fa-solid fa-location-dot');
+      gpsIcon.setAttribute('aria-hidden','true');
+      gpsRow.append(gpsIcon,mk('span',null,countValidGps()+' GPS en memoria'));
+      box.append(netRow,gpsRow);
+      healthSlot.append(box);
+    }
+  }
+  renderDrawerPanels();
+  addEventListener('cnfl-progress',renderDrawerPanels);
+  addEventListener('storage',renderDrawerPanels);
+  addEventListener('online',renderDrawerPanels);
+  addEventListener('offline',renderDrawerPanels);
 })();

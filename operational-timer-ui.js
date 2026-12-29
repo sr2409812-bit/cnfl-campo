@@ -39,7 +39,22 @@
 .cnfl-timer .tm-badge{display:inline-block;background:#FFF1E8;color:#B54A08;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
 .cnfl-timer.compact{padding:6px 10px}
 .cnfl-timer.compact .tm-big{font-size:22px}
-.cnfl-timer [hidden]{display:none!important}`;
+.cnfl-drawer-timer{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:10px 12px;margin:8px 4px 6px;color:#172033}
+.cnfl-drawer-timer .tm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cnfl-drawer-timer .tm-title{font-size:11px;font-weight:900;letter-spacing:.08em;color:#00264D;text-transform:uppercase}
+.cnfl-drawer-timer .tm-switch{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;min-height:32px;cursor:pointer}
+.cnfl-drawer-timer .tm-switch input{width:18px;height:18px;accent-color:#FF6A13;margin:0}
+.cnfl-drawer-timer .tm-note{font-size:11.5px;color:#5A6678;margin:4px 0 0;line-height:1.35}
+.cnfl-drawer-timer .tm-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cnfl-drawer-timer .tm-big{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:#00264D}
+.cnfl-drawer-timer .tm-badge{background:#FFF1E8;color:#B54A08;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900}
+.cnfl-drawer-timer .tm-row{font-size:11.5px;color:#334E68;margin-top:4px;font-variant-numeric:tabular-nums}
+.cnfl-drawer-timer button{min-height:36px;border-radius:10px;border:1px solid #0033A0;background:#0033A0;color:#fff;font-weight:800;padding:0 10px;font-size:12px;cursor:pointer}
+.cnfl-drawer-timer button.tm-secondary{background:#fff;color:#0033A0}
+.cnfl-drawer-timer .tm-pause{margin-left:auto}
+.cnfl-drawer-timer .tm-actions{margin-top:6px}
+.cnfl-timer [hidden]{display:none!important}
+.cnfl-drawer-timer [hidden]{display:none!important}`;
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
 
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -132,11 +147,12 @@
   function render(){
     if(!cache)load();
     const relevant=isMap||(cache.journey&&cache.journey.module===pageModule);
-    if(!relevant){card?.remove();card=null;return;}
-    if(!card){card=el('section','cnfl-timer'+(isMap?'':' compact'));card.setAttribute('aria-label','Cronómetro de jornada');if(!place(card)){card=null;return;}}
+    if(!relevant){card?.remove();card=null;renderDrawer();return;}
+    if(!card){card=el('section','cnfl-timer'+(isMap?'':' compact'));card.setAttribute('aria-label','Cronómetro de jornada');if(!place(card)){card=null;renderDrawer();return;}}
     const mode=modeOf(cache);
     if(card.dataset.mode!==mode)build(mode);
     update();
+    renderDrawer();
   }
 
   function toggle(on,input){
@@ -163,6 +179,67 @@
     let n=0;
     tick=setInterval(()=>{if(document.visibilityState!=='visible')return;if(++n%5===0)load();render();},1000);
   }
+  let drawerSlot=null,drawerMode='',dRefs={};
+  function buildDrawer(slot,mode){
+    if(typeof slot.replaceChildren==='function')slot.replaceChildren();
+    else slot.textContent='';
+    dRefs={};drawerMode=mode;
+    const box=el('section','cnfl-drawer-timer');
+    box.dataset.mode=mode;
+    box.setAttribute('aria-label','Cronómetro en menú');
+    const head=el('div','tm-head');
+    head.append(el('span','tm-title','Cronómetro'));
+    const label=el('label','tm-switch');
+    const input=el('input');input.type='checkbox';input.id='cnflDrawerMeasureSwitch';
+    input.onchange=()=>toggle(input.checked,input);
+    label.append(input,document.createTextNode('Medir tiempos'));
+    head.append(label);
+    box.append(head);
+    dRefs.input=input;
+    if(mode==='off'){
+      box.append(el('p','tm-note','Apagado · activalo aquí para medir tus tiempos sin ocupar la pantalla.'));
+    }else if(mode==='nojourney'){
+      box.append(el('p','tm-note','Iniciá una jornada para usar el cronómetro.'));
+    }else if(mode==='notstarted'){
+      box.append(el('p','tm-note','Listo para arrancar el reloj de tu jornada.'));
+      const actions=el('div','tm-actions');
+      const startBtn=el('button',null,'INICIAR AHORA');startBtn.type='button';
+      startBtn.onclick=()=>{T.start(localStorage,{source:'drawer-button'});refresh();};
+      actions.append(startBtn);box.append(actions);
+    }else{
+      const main=el('div','tm-main');
+      dRefs.big=el('span','tm-big','');dRefs.badge=el('span','tm-badge','EN PAUSA');
+      dRefs.pause=el('button','tm-pause','');dRefs.pause.type='button';
+      dRefs.pause.onclick=()=>{T.setPaused(localStorage,!dRefs.paused);refresh();};
+      main.append(dRefs.big,dRefs.badge,dRefs.pause);
+      dRefs.row1=el('div','tm-row','');
+      box.append(main,dRefs.row1);
+    }
+    slot.append(box);
+  }
+  function updateDrawer(){
+    if(!cache)return;
+    if(dRefs.input)dRefs.input.checked=!!cache.switchOn;
+    if(!dRefs.big)return;
+    const s=T.summarize(cache.timer,cache.completions,{nowMs:Date.now(),clockIssue:cache.clockIssue});
+    if(!s)return;
+    dRefs.paused=s.paused;
+    dRefs.big.textContent=T.format(s.currentOrderMs);
+    dRefs.badge.hidden=!s.paused;
+    dRefs.row1.textContent='Jornada '+T.format(s.effectiveMs)+' · '+s.completed+(s.completed===1?' orden':' órdenes')+(s.meanMs!==null?' · prom. '+T.format(s.meanMs):'');
+    const label=s.paused?'REANUDAR':'PAUSAR';
+    if(dRefs.pause.textContent!==label){dRefs.pause.textContent=label;dRefs.pause.className=s.paused?'tm-pause':'tm-pause tm-secondary';}
+  }
+  function renderDrawer(){
+    const slot=document.getElementById('cnflDrawerTimerSlot');
+    if(!slot)return;
+    document.body?.classList?.add('cnfl-has-drawer-timer');
+    if(!cache)load();
+    const mode=modeOf(cache);
+    if(slot!==drawerSlot||drawerMode!==mode){drawerSlot=slot;buildDrawer(slot,mode);}
+    updateDrawer();
+  }
+  window.CNFLOperationalTimerUI={refresh};
   addEventListener('pageshow',refresh);
   addEventListener('storage',e=>{if(!e.key||e.key.startsWith('cnfl_operation')||e.key==='cnfl_journeys_v1')refresh();});
   addEventListener('cnfl-progress',()=>setTimeout(refresh,400));
